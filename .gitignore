@@ -1,0 +1,11 @@
+# Ignore build files
+*.o
+*.exe
+*.out
+*.dll
+
+# CMake build directories
+cmake-build-debug/
+
+# IDE directories and files
+.idea/
