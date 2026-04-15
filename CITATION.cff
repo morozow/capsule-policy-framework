@@ -1,0 +1,53 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it using the metadata from this file."
+title: "Policy-Bounded AI Work Capsule: A Trust Infrastructure for People-First AI Deployment"
+type: report
+version: "1.0.0"
+date-released: "2026-04-12"
+license: Apache-2.0
+doi: "10.5281/zenodo.19540555"
+url: "https://doi.org/10.5281/zenodo.19540555"
+repository-code: "https://github.com/morozow/capsule-policy-framework"
+
+authors:
+  - given-names: Raman
+    family-names: Marozau
+    affiliation: "Target Insight Function"
+
+abstract: >-
+  This paper introduces the Policy-Bounded AI Work Capsule: a governance
+  primitive that operates at the individual work level but scales into societal
+  trust infrastructure through standardization, certification, procurement, and
+  international interoperability. The framework directly addresses worker agency,
+  job quality, bounded access, and accountability as enforceable deployment
+  requirements. It is designed as a companion implementation layer to macro-level
+  industrial AI policy.
+
+keywords:
+  - AI governance
+  - policy framework
+  - trust infrastructure
+  - people-first AI
+  - worker agency
+  - deployment compliance
+  - bounded AI
+  - capsule compliance profile
+
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.19540555"
+    description: "Zenodo archival record"
+
+preferred-citation:
+  type: report
+  title: "Policy-Bounded AI Work Capsule: A Trust Infrastructure for People-First AI Deployment"
+  authors:
+    - given-names: Raman
+      family-names: Marozau
+      affiliation: "Target Insight Function"
+  doi: "10.5281/zenodo.19540555"
+  url: "https://doi.org/10.5281/zenodo.19540555"
+  year: 2026
+  month: 4
+  institution:
+    name: "Target Insight Function"
