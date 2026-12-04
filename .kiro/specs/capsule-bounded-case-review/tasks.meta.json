@@ -11,6 +11,10 @@
     "2.10 Write property test for requested validity": {
       "status": "passed",
       "lastRunTimestamp": 1796422936648
+    },
+    "5.3 Write property test for handler orchestration and boundary isolation": {
+      "status": "passed",
+      "lastRunTimestamp": 1796424194018
     }
   },
   "executionHistory": {
@@ -435,6 +439,16 @@
         "executionId": "cc001a6f-cd53-4f8e-b47b-69af4fb3c466",
         "chatSessionId": "sess_a7c93ac5-b7ad-4138-a30d-b44ac34df9fd",
         "timestamp": 1796423577089
+      },
+      {
+        "executionId": "17e01ac1-7f1f-4099-95fe-429bd374a1fa",
+        "chatSessionId": "sess_937d88e9-0fce-482d-ae48-d309ebe11d6b",
+        "timestamp": 1796424045651
+      },
+      {
+        "executionId": "17e01ac1-7f1f-4099-95fe-429bd374a1fa",
+        "chatSessionId": "sess_937d88e9-0fce-482d-ae48-d309ebe11d6b",
+        "timestamp": 1796424204721
       }
     ],
     "6. Checkpoint - Handler wired and isolated": [
@@ -447,6 +461,16 @@
         "executionId": "cc001a6f-cd53-4f8e-b47b-69af4fb3c466",
         "chatSessionId": "sess_a7c93ac5-b7ad-4138-a30d-b44ac34df9fd",
         "timestamp": 1796417135229
+      },
+      {
+        "executionId": "17e01ac1-7f1f-4099-95fe-429bd374a1fa",
+        "chatSessionId": "sess_937d88e9-0fce-482d-ae48-d309ebe11d6b",
+        "timestamp": 1796424210023
+      },
+      {
+        "executionId": "17e01ac1-7f1f-4099-95fe-429bd374a1fa",
+        "chatSessionId": "sess_937d88e9-0fce-482d-ae48-d309ebe11d6b",
+        "timestamp": 1796424553372
       }
     ],
     "7.1 Create `src/handlers/__tests__/case-review.demo.test.ts`": [
@@ -459,6 +483,16 @@
         "executionId": "cc001a6f-cd53-4f8e-b47b-69af4fb3c466",
         "chatSessionId": "sess_a7c93ac5-b7ad-4138-a30d-b44ac34df9fd",
         "timestamp": 1796417135264
+      },
+      {
+        "executionId": "17e01ac1-7f1f-4099-95fe-429bd374a1fa",
+        "chatSessionId": "sess_937d88e9-0fce-482d-ae48-d309ebe11d6b",
+        "timestamp": 1796424555923
+      },
+      {
+        "executionId": "17e01ac1-7f1f-4099-95fe-429bd374a1fa",
+        "chatSessionId": "sess_937d88e9-0fce-482d-ae48-d309ebe11d6b",
+        "timestamp": 1796424718460
       }
     ],
     "8.1 Build and type-check": [
@@ -471,6 +505,16 @@
         "executionId": "cc001a6f-cd53-4f8e-b47b-69af4fb3c466",
         "chatSessionId": "sess_a7c93ac5-b7ad-4138-a30d-b44ac34df9fd",
         "timestamp": 1796417135297
+      },
+      {
+        "executionId": "17e01ac1-7f1f-4099-95fe-429bd374a1fa",
+        "chatSessionId": "sess_937d88e9-0fce-482d-ae48-d309ebe11d6b",
+        "timestamp": 1796424723525
+      },
+      {
+        "executionId": "17e01ac1-7f1f-4099-95fe-429bd374a1fa",
+        "chatSessionId": "sess_937d88e9-0fce-482d-ae48-d309ebe11d6b",
+        "timestamp": 1796424823572
       }
     ],
     "8.2 Verify NFR constraints": [
@@ -483,6 +527,11 @@
         "executionId": "cc001a6f-cd53-4f8e-b47b-69af4fb3c466",
         "chatSessionId": "sess_a7c93ac5-b7ad-4138-a30d-b44ac34df9fd",
         "timestamp": 1796417135330
+      },
+      {
+        "executionId": "17e01ac1-7f1f-4099-95fe-429bd374a1fa",
+        "chatSessionId": "sess_937d88e9-0fce-482d-ae48-d309ebe11d6b",
+        "timestamp": 1796424826328
       }
     ],
     "9.1 Deploy to dev stage": [
@@ -516,6 +565,20 @@
         "executionId": "cc001a6f-cd53-4f8e-b47b-69af4fb3c466",
         "chatSessionId": "sess_a7c93ac5-b7ad-4138-a30d-b44ac34df9fd",
         "timestamp": 1796423428855
+      }
+    ],
+    "5. Implement handler, ties, and registration": [
+      {
+        "executionId": "17e01ac1-7f1f-4099-95fe-429bd374a1fa",
+        "chatSessionId": "sess_937d88e9-0fce-482d-ae48-d309ebe11d6b",
+        "timestamp": 1796424204822
+      }
+    ],
+    "7. Implement demo scenario test (Req 8)": [
+      {
+        "executionId": "17e01ac1-7f1f-4099-95fe-429bd374a1fa",
+        "chatSessionId": "sess_937d88e9-0fce-482d-ae48-d309ebe11d6b",
+        "timestamp": 1796424718528
       }
     ]
   }

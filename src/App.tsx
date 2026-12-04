@@ -9,7 +9,7 @@ import * as React from 'react';
 import { RuntimeAppServer, RuntimeRouterProvider } from '@worktif/runtime';
 
 interface AppProps {
-    router: any;
+  router: any;
 }
 
 /**
@@ -18,13 +18,13 @@ interface AppProps {
  * that can be extended with chat UI components.
  */
 const App: React.FC<AppProps> = ({ router }) => {
-    return (
-      <RuntimeAppServer>
-        <div className="app">
-            <RuntimeRouterProvider router={router} />
-        </div>
-      </RuntimeAppServer>
-    );
+  return (
+    <RuntimeAppServer nonce="">
+      <div className="app">
+        <RuntimeRouterProvider router={router} />
+      </div>
+    </RuntimeAppServer>
+  );
 };
 
 export default App;

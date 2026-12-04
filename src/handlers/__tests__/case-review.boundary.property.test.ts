@@ -1025,16 +1025,30 @@ describe('Property 6: Case-Keyed History — buildBoundedContext + caseMemoryKey
                             history1,
                             history2,
                         ) => {
+                            // Give each history and the current message disjoint content
+                            // namespaces, so a coincidental content match between the two
+                            // independently generated histories can never masquerade as
+                            // cross-case leakage.
+                            const history1Scoped = history1.map((t) => ({
+                                role: t.role,
+                                content: `c1::${t.content}`,
+                            }));
+                            const history2Scoped = history2.map((t) => ({
+                                role: t.role,
+                                content: `c2::${t.content}`,
+                            }));
+                            const scopedMessage = `m::${message}`;
+
                             // Build the model input for caseId1 with ONLY caseId1's history.
                             // The handler (and MemoryService) are responsible for passing the
                             // correct history keyed by caseMemoryKey(caseId). Here we model
                             // the boundary contract directly: boundary only sees what is passed.
                             const result = buildBoundedContext(
-                                buildInput(caseId1, selectedMaterialIds, message, history1),
+                                buildInput(caseId1, selectedMaterialIds, scopedMessage, history1Scoped),
                             );
 
                             // Collect the contents of all caseId2 history turns.
-                            const caseId2Contents = new Set(history2.map((t) => t.content));
+                            const caseId2Contents = new Set(history2Scoped.map((t) => t.content));
 
                             // None of caseId2's messages should appear in the assembled messages.
                             for (const msg of result.messages) {
@@ -1064,12 +1078,24 @@ describe('Property 6: Case-Keyed History — buildBoundedContext + caseMemoryKey
                             history1,
                             history2,
                         ) => {
+                            // Disjoint content namespaces (see test above) so coincidental
+                            // content matches cannot masquerade as cross-case leakage.
+                            const history1Scoped = history1.map((t) => ({
+                                role: t.role,
+                                content: `c1::${t.content}`,
+                            }));
+                            const history2Scoped = history2.map((t) => ({
+                                role: t.role,
+                                content: `c2::${t.content}`,
+                            }));
+                            const scopedMessage = `m::${message}`;
+
                             // Call for caseId2 with caseId2's history only.
                             const result = buildBoundedContext(
-                                buildInput(caseId2, selectedMaterialIds, message, history2),
+                                buildInput(caseId2, selectedMaterialIds, scopedMessage, history2Scoped),
                             );
 
-                            const caseId1Contents = new Set(history1.map((t) => t.content));
+                            const caseId1Contents = new Set(history1Scoped.map((t) => t.content));
 
                             for (const msg of result.messages) {
                                 expect(caseId1Contents.has(msg.content)).toBe(false);

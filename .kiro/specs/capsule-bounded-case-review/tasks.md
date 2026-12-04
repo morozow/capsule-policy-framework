@@ -84,7 +84,7 @@
     - Completion criteria: сервис ничего не достаёт сам (только переданный bounded input); интерсептор вызывается до invoke
     - `_Requirements: 2.1, 7.1, 7.3_
 
-- [ ] 5. Implement handler, ties, and registration
+- [x] 5. Implement handler, ties, and registration
   - [x] 5.1 Create `src/handlers/case-review.handlers.ts`
     - `LambdaDefinition<CaseReviewTies>` с `id: 'case-review'`, ties `{ bedrock, memory, search, materials }`, `http: { method: 'POST', path: '/cases/review', auth: 'none', cors: true }`; поток: parse body → validate (400-маппинг) → memory.get(case:{caseId}) → search.knnForMaterials → buildBoundedContext → bedrock.invokeCaseReview(bounded) → sanitizeCaseSummary → memory.append → 200 CaseSummary
     - Error handling per design: DynamoDB get ошибка → history=[], append ошибка → лог + 200; Bedrock invoke error → 500 `Internal server error`
@@ -94,18 +94,18 @@
     - `src/ties/ai.ties.ts`: добавить `materials: { target: MaterialRegistry, deps: [] }` в static register (и legacy-метод); `src/index.tsx`: добавить `caseReviewHandler` в массив `lambdas` (подтверждённая точка регистрации микросервиса; `src/routes.tsx` — только React-роуты, не трогать)
     - Completion criteria: `npx tsc --noEmit` проходит; в определении микросервиса два lambda
     - `_Requirements: 9.1_
-  - [ ] 5.3 Write property test for handler orchestration and boundary isolation
+  - [x] 5.3 Write property test for handler orchestration and boundary isolation
     - **Property 1: Boundary isolation (P1)**
     - В `src/handlers/__tests__/case-review.handlers.property.test.ts`; fast-check ≥100 runs; MockBedrockService с `invokeCaseReview` + захват через `onModelInput`; MockMemoryService; MockSearchService с `knnForMaterials`
     - P1: для любых selectedMaterialIds (вкл. 2 из 3), retrievedDocs (вкл. внешние) и history — содержимое каждого out-of-scope материала не встречается как подстрока ни в systemPrompt, ни в messages, ни в contextDocs захваченного model input
     - Плюс пример-тесты: порядок validate→get→knnForMaterials→invoke→append, ключ памяти `case:{caseId}`, 400-кейсы, graceful degradation (OpenSearch/DynamoDB недоступны)
     - **Validates: Requirements 2.2, 2.4, 2.5, 3.1, 3.3, 7.2, 7.3**
 
-- [ ] 6. Checkpoint - Handler wired and isolated
+- [x] 6. Checkpoint - Handler wired and isolated
   - Ensure all tests pass (`npx jest --run`), ask the user if questions arise.
 
-- [ ] 7. Implement demo scenario test (Req 8)
-  - [ ] 7.1 Create `src/handlers/__tests__/case-review.demo.test.ts`
+- [x] 7. Implement demo scenario test (Req 8)
+  - [x] 7.1 Create `src/handlers/__tests__/case-review.demo.test.ts`
     - Детерминированный мок модели; прогон 1: materialIds = [mat-001, mat-002] → сводка с фактами (sourceId ∈ выбранных) и факт X в `unconfirmed[]` (reason — английская строка, напр. `"Fact not confirmed by any selected material"`) + `requested` = mat-003 (materialTitle/why — английские строки, напр. `why: "Required to confirm the disputed transaction date"`); model input inspection: content mat-003 отсутствует во всех полях
     - Прогон 2: materialIds = [mat-001, mat-002, mat-003] → факт X в `facts[]` со `sourceId: 'mat-003'`; content mat-003 присутствует в model input
     - Оба прогона через захваченный `onModelInput`; P1/P2 assertion-проверки на обоих inputs
@@ -113,11 +113,11 @@
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 5.1, 5.4, 6.1, 6.2_
 
 - [ ] 8. Final build and NFR validation
-  - [ ] 8.1 Build and type-check
+  - [x] 8.1 Build and type-check
     - `npm run build` (runtime CLI: `runtime build`) + `npx tsc --noEmit`; все тесты `npx jest --run` зелёные
     - Completion criteria: build завершается без ошибок; 0 failing tests
     - _Requirements: 9.1_
-  - [ ] 8.2 Verify NFR constraints
+  - [x] 8.2 Verify NFR constraints
     - Инспекция импортов: только существующие `@aws-sdk/*` modular imports, новых AWS-клиентов нет; bundle Lambda <10MB (по build-выводу/cdk synth); канон LambdaDefinition + object-based ties; graceful degradation подтверждена тестами 5.3
     - Completion criteria: проверки зафиксированы, отклонений нет
     - _Requirements: 9.1, 9.2, 9.4_

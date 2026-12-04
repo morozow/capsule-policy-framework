@@ -1,0 +1,7 @@
+{
+    "name": "aws-sdk",
+    "version": "2.1693.0",
+    "description": "Inert stub replacing the legacy AWS SDK v2 transitive dependency (via @worktif/runtime -> aws-lambda -> aws-sdk). Nothing in this application executes the v2 code path: the OpenSearch AwsSigv4Signer receives an explicit getCredentials built on @aws-sdk/credential-provider-node (v3), and aws-lambda itself is never required at runtime. The stub exists solely so the bundler cannot inline ~9MB of dead v2 SDK into the Lambda bundle (Req 9.2: bundle <10MB). Version mirrors the replaced v2 release so the ^2.814.0 range of aws-lambda is satisfied.",
+    "main": "index.js",
+    "private": true
+}
