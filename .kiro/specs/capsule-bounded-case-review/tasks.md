@@ -13,7 +13,7 @@
     - Define `CaseReviewRequest`, `Fact`, `Unconfirmed`, `Requested`, `CaseSummary`, `CapturedModelInput`, `BoundedModelInput`, `CaseReviewResponse` exactly per design §Data Models
     - `_Requirements: 1.1, 4.1, 7.1 (контракты для всех последующих задач)_
   - [ ] 1.2 Create `src/fixtures/demo-materials.ts`
-    - Три материала `mat-001` (заявление клиента), `mat-002` (переписка с поддержкой), `mat-003` (выписка по платежу); факт X (точная сумма) подтверждается **только** mat-003; обращение клиента (сумма/дата) — в виде константы case-промпта для хендлера
+    - Три материала `mat-001` (заявление клиента), `mat-002` (переписка с поддержкой), `mat-003` (выписка по платежу); факт X (точная сумма) подтверждается **только** mat-003; обращение клиента (сумма/дата) — в виде константы case-промпта для хендлера. Весь контент материалов (title, content, текст обращения, формулировка факта X) — на английском языке (Req 9.5; примерные значения: `title: "Customer claim statement"` / `"Support correspondence"` / `"Payment statement"`, факт X: `"The exact disputed transaction amount"`)
     - Каждый материал: `{ materialId, title, content, metadata: { materialId, source } }`
     - Completion criteria: экспортируемый массив из 3 записей с уникальными materialId; content mat-003 содержит уникальную подстроку факта X (для substring-проверок P1)
     - `_Requirements: 1.4, 8.1_
@@ -40,32 +40,32 @@
     - В `src/services/case-boundary.service.ts`: парсинг raw JSON ответа модели; факты с `sourceId ∉ selected` перемещаются в `unconfirmed` с reason `'sourceId not in selected materials'`; `requested[]` валидируется на `∈ registry \ selected`; битый JSON → fallback `unconfirmed: [{reason: 'model returned unparseable output'}]`
     - Completion criteria: невалидный sourceId никогда не попадает в facts; requested не содержит несуществующих или уже выбранных материалов
     - `_Requirements: 4.3, 4.4, 5.2, 5.3_
-  - [ ]* 2.5 Write property test for request validation
+  - [ ] 2.5 Write property test for request validation
     - **Property 5: Валидация запроса**
     - В `src/handlers/__tests__/case-review.boundary.property.test.ts`; fast-check ≥100 runs; генераторы: произвольные списки id (из пула валидных/невалидных, пустые, не-массивы)
     - Accepted iff список непуст и все id ∈ реестр; unknown id присутствует в сообщении ошибки; empty/missing → "materialIds is required"
     - **Validates: Requirements 1.1, 1.2, 1.3**
-  - [ ]* 2.6 Write property test for allowlist filter
+  - [ ] 2.6 Write property test for allowlist filter
     - **Property 7: Allowlist-фильтр**
     - В том же файле; fast-check ≥100 runs; генератор retrievedDocs (metadata.materialId из пула известных/случайных)
     - `filterRetrievedContext` возвращает только документы с materialId ∈ selected, порядок сохранён, валидные документы не потеряны
     - **Validates: Requirements 2.2**
-  - [ ]* 2.7 Write property test for composition determinism
+  - [ ] 2.7 Write property test for composition determinism
     - **Property 4: Composition change / детерминизм**
     - В том же файле; fast-check ≥100 runs; генератор подмножеств реестра (selected1 ⊆ selected2)
     - `buildBoundedContext` детерминирован (повторный вызов — структурно равный input); contextDocs(selected1) ⊆ contextDocs(selected2)
     - **Validates: Requirements 6.1, 6.3, 6.4**
-  - [ ]* 2.8 Write property test for case-keyed history
+  - [ ] 2.8 Write property test for case-keyed history
     - **Property 6: Case-keyed history**
     - В том же файле; fast-check ≥100 runs; генератор историй нескольких кейсов
     - history в model input есть в точности история ключа `case:{caseId}`; при пустой истории разбор начинается с пустой; сообщения других кейсов отсутствуют
     - **Validates: Requirements 3.1, 3.2, 3.3**
-  - [ ]* 2.9 Write property test for provenance enforcement
+  - [ ] 2.9 Write property test for provenance enforcement
     - **Property 2: Provenance (P2)**
     - В том же файле; fast-check ≥100 runs; генератор rawSummaryArb (произвольные sourceId, битый JSON, отсутствующие поля)
     - После `sanitizeCaseSummary` каждый `facts[].sourceId` ∈ selected; факт с невалидным sourceId отсутствует в facts (перемещён в unconfirmed)
     - **Validates: Requirements 4.2, 4.3, 4.4**
-  - [ ]* 2.10 Write property test for requested validity
+  - [ ] 2.10 Write property test for requested validity
     - **Property 3: Requested validity**
     - В том же файле; fast-check ≥100 runs
     - Каждый элемент `requested[]` ссылается на материал реестра, не входящий в selected; несуществующие и уже выбранные — исключены
@@ -94,7 +94,7 @@
     - `src/ties/ai.ties.ts`: добавить `materials: { target: MaterialRegistry, deps: [] }` в static register (и legacy-метод); `src/index.tsx`: добавить `caseReviewHandler` в массив `lambdas` (подтверждённая точка регистрации микросервиса; `src/routes.tsx` — только React-роуты, не трогать)
     - Completion criteria: `npx tsc --noEmit` проходит; в определении микросервиса два lambda
     - `_Requirements: 9.1_
-  - [ ]* 5.3 Write property test for handler orchestration and boundary isolation
+  - [ ] 5.3 Write property test for handler orchestration and boundary isolation
     - **Property 1: Boundary isolation (P1)**
     - В `src/handlers/__tests__/case-review.handlers.property.test.ts`; fast-check ≥100 runs; MockBedrockService с `invokeCaseReview` + захват через `onModelInput`; MockMemoryService; MockSearchService с `knnForMaterials`
     - P1: для любых selectedMaterialIds (вкл. 2 из 3), retrievedDocs (вкл. внешние) и history — содержимое каждого out-of-scope материала не встречается как подстрока ни в systemPrompt, ни в messages, ни в contextDocs захваченного model input
@@ -106,7 +106,7 @@
 
 - [ ] 7. Implement demo scenario test (Req 8)
   - [ ] 7.1 Create `src/handlers/__tests__/case-review.demo.test.ts`
-    - Детерминированный мок модели; прогон 1: materialIds = [mat-001, mat-002] → сводка с фактами (sourceId ∈ выбранных) и факт X в `unconfirmed[]` + `requested` = mat-003; model input inspection: content mat-003 отсутствует во всех полях
+    - Детерминированный мок модели; прогон 1: materialIds = [mat-001, mat-002] → сводка с фактами (sourceId ∈ выбранных) и факт X в `unconfirmed[]` (reason — английская строка, напр. `"Fact not confirmed by any selected material"`) + `requested` = mat-003 (materialTitle/why — английские строки, напр. `why: "Required to confirm the disputed transaction date"`); model input inspection: content mat-003 отсутствует во всех полях
     - Прогон 2: materialIds = [mat-001, mat-002, mat-003] → факт X в `facts[]` со `sourceId: 'mat-003'`; content mat-003 присутствует в model input
     - Оба прогона через захваченный `onModelInput`; P1/P2 assertion-проверки на обоих inputs
     - Completion criteria: тест зелёный без AWS (все сервисы — моки); сценарий воспроизводит шаги 1–5 Req 8
@@ -123,13 +123,14 @@
     - _Requirements: 9.1, 9.2, 9.4_
 
 - [ ] 9. Optional - AWS deployment (outside 2-hour window)
-  - [ ]* 9.1 Deploy to dev stage
+  - [ ] 9.1 Deploy to dev stage
     - `npm run deploy:dev` (runtime CLI: `runtime deploy --stage dev`); smoke-проверка POST /cases/review после деплоя
     - Опционально: вне 2-часового окна реализации; не блокирует приёмку
     - _Requirements: 9.1_
 
 ## Notes
 
+- **Language mandate**: All implementation artifacts MUST be in English (code, comments, JSDoc, fixtures, test data, test tags, commit messages, README additions). Spec narrative remains Russian (Req 9.5).
 - Tasks marked with `*` are optional and can be skipped for faster MVP (все property-тесты и деплой); exception: 7.1 (демо-тест) — core acceptance для Req 8, поэтому не помечен
 - Boundary-модуль (`case-boundary.service.ts`) — чистые функции без AWS-импортов: P1/P4 проверяемы без AWS, итерации fast-check дешёвые
 - Порядок операций гарантирован: граница (buildBoundedContext) фиксирует model input ДО `bedrock.invokeCaseReview` (Req 2.1)

@@ -10,6 +10,7 @@ Boundary Console — React-страница на роуте `/console`, пере
 - **Чистые функции view-model** — логика UI (выбор материалов, формирование тела запроса, построение модели сводки, state machine) вынесена в `src/lib/caseConsole.logic.ts` как чистые функции без React. Это делает свойства UI-P1..UI-P3 property-тестируемыми (fast-check) без рендера, а компоненты — тонкими.
 - **Enum-driven state machine** (правило воркспейса: никаких строковых объединений) — `WorkspaceState`, `ConsolePhase`, `FeedEventKind` как `enum`; типы `Fact`/`CaseSummary` дублируются во фронтенде как DTO-контракт (бэкенд-типы недоступны браузерному бандлу, см. NFR 7.4).
 - **fetch, а не axios** — без новых зависимостей; относительный URL `/cases/review` работает и в dev-прокси, и за API Gateway.
+- **Language mandate** — every implementation artifact in English: code, identifiers, comments/JSDoc, test data, commit messages; UI copy (labels, buttons, statuses, console feed lines, errors) in English; matches the reference page's English copy style (`public/website/index.html` is English — "runtime: healthy", "Request early access", etc.). Use the reference page's existing English strings as canonical UI vocabulary ("context in", "policy", "agent", "guard", "human", "● runtime: healthy", "Approve"). Spec narrative remains Russian; UI must contain no Russian text.
 
 Не реализовывается (YAGNI, окно ~2 часа): иконки `@mui/icons-material` (в эталоне иконок нет — текстовые глифы ●/✓/⚠ переносятся как есть; экономия ~80KB+ бандла), навигация на другие страницы, международлизация, дополнительный дизайн поверх эталона.
 
@@ -37,7 +38,7 @@ sequenceDiagram
     CP->>L: reduceState(событие)
     CP->>L: buildSummaryViewModel / buildFeedLines
     CP-->>U: SummaryPanel + ConsoleFeed + approve-действие
-    U->>CP: «добавить материал» (requested)
+    U->>CP: "Add material" (requested)
     CP->>L: applyRequestedMaterial → расширенный выбор
     CP->>A: повторный POST (расширенные materialIds)
 ```
@@ -196,11 +197,11 @@ src/
 - Footer: «The capsule is small. **The system it enables is not.** — Kiroween · Raman Marozau».
 - Владеет состоянием: `workspaceState` (enum), `selectedMaterialIds` (Set<string> в useState), `message`, `summary`, `lastRequestMaterialIds`, `feedLines`, `history` (массив прошлых сводок — повторный разбор сохраняет историю в UI).
 
-**`src/components/case/CaseReviewPanel.tsx`** — селектор материалов (чипы mat-001/mat-002/mat-003 из констант демо-набора с title), multiline-TextField обращения, кнопка запуска (variant cta; disabled при running/пустом выборе), инлайн-подсказка при невалидном запуске (Req 2.6: не отправлять запрос). Клик по чипу → `updateSelection`.
+**`src/components/case/CaseReviewPanel.tsx`** — селектор материалов (чипы mat-001/mat-002/mat-003 из констант демо-набора с title), multiline-TextField обращения, кнопка запуска "Run review" (variant cta; disabled при running/пустом выборе), инлайн-подсказка при невалидном запуске (Req 2.6: не отправлять запрос; текст подсказки — английский, например "Select at least one material" / "Enter the assignment message"). Клик по чипу → `updateSelection`.
 
-**`src/components/case/SummaryPanel.tsx`** — принимает view-model (из `buildSummaryViewModel`): факты (текст + чип sourceId; клик-раскрытие контента источника — expandable-блок с содержимым материала из демо-констант), unconfirmed (warn-стиль + reason), requested (блок с кнопкой «добавить материал» → `onAddMaterial(materialId)` → расширяет выбор → повторный разбор).
+**`src/components/case/SummaryPanel.tsx`** — принимает view-model (из `buildSummaryViewModel`): факты (текст + чип sourceId; клик-раскрытие контента источника — expandable-блок с содержимым материала из демо-констант), unconfirmed (warn-стиль + reason), requested (блок с кнопкой "Add material" → `onAddMaterial(materialId)` → расширяет выбор → повторный разбор). Все подписи блока — английские, по лексике эталона: заголовки секций "Facts", "Unconfirmed", "Requested materials", кнопка "Add material".
 
-**`src/components/case/ConsoleFeed.tsx`** — live-feed (mono, строки: `request → context selected [chips] → policy strict → agent … → summary ready`), строки появляются с анимацией `capsule-ln` (таймером в useEffect, гвард reduced-motion), мигающий курсор на последней строке в running, approve-панель в состоянии required-confirmation (демо-семантика эталона, показывается по `summary.unconfirmed.length > 0` — «⚠ action requires human approval» с кнопкой добавления первого requested-материала), status-bar.
+**`src/components/case/ConsoleFeed.tsx`** — live-feed (mono, строки: `request → context selected [chips] → policy strict → agent … → summary ready`), строки появляются с анимацией `capsule-ln` (таймером в useEffect, гвард reduced-motion), мигающий курсор на последней строке в running, approve-панель в состоянии required-confirmation (демо-семантика эталона, показывается по `summary.unconfirmed.length > 0` — «⚠ action requires human approval» с кнопкой добавления первого requested-материала), status-bar. Эталонные английские строки feed и статусов (канонический словарь из эталона): `context in`, `policy: strict`, `agent: executing`, `guard: active`, `human: required`, `● runtime: healthy`, `● agent executing inside selected context`, статусы "Loading…", "Review complete", "Request failed", approve-кнопка "Approve".
 
 **`src/api/caseReviewApi.ts`** — типизированный клиент:
 
@@ -236,9 +237,9 @@ export enum FeedEventKind { Request = 'request', Context = 'context', Policy = '
 export enum LaunchBlockReason { NoMessage = 'no-message', NoMaterials = 'no-materials' }
 
 export const DEMO_MATERIALS = [
-    { materialId: 'mat-001', title: 'Заявление клиента', content: '...' },
-    { materialId: 'mat-002', title: 'Переписка с поддержкой', content: '...' },
-    { materialId: 'mat-003', title: 'Выписка по платежу', content: '...' },  // факт X — только mat-003
+    { materialId: 'mat-001', title: 'Client application', content: '...' },
+    { materialId: 'mat-002', title: 'Support correspondence', content: '...' },
+    { materialId: 'mat-003', title: 'Payment statement', content: '...' },  // факт X — только mat-003
 ] as const;
 export const DEMO_CASE_ID = 'case-demo-001';
 ```
@@ -350,7 +351,7 @@ Round-trip (AC 5.4) и по-элементная сверка темы (AC 6.3) 
 |---|---|
 | Пустое сообщение / пустой выбор при запуске | Запрос не отправляется; инлайн-подсказка (LaunchBlockReason) под полем/селектором (Req 2.6) |
 | 400 от бэкенда | `WorkspaceState.Error`, Alert с текстом `{error}` из ответа, кнопка запуска активна (исправить и повторить) |
-| 500 / сеть недоступна | `WorkspaceState.Error`, сообщение «Ошибка разбора: сервис недоступен», кнопка «повторить» повторяет последний запрос (Req 3.5) |
+| 500 / сеть недоступна | `WorkspaceState.Error`, сообщение "Request failed: service unavailable", кнопка "Retry" повторяет последний запрос (Req 3.5) |
 | AbortSignal таймаут | Как сеть |
 | Бэкенд вернул невалидный JSON при 200 | трактуется как failure (защитный parse), состояние Error |
 | Повторный разбор | История не теряется: предыдущая сводка остаётся в UI-истории, feed дополняется новыми строками (Req 3.7) |
@@ -366,7 +367,7 @@ Round-trip (AC 5.4) и по-элементная сверка темы (AC 6.3) 
   - Property 3: генератор unconfirmed/requested-связок.
   - Property 4: генератор последовательностей событий state machine + whitespace-строки для validateLaunch.
 - **`src/lib/__tests__/caseConsole.logic.test.ts`** (unit): демо-кейсы — mat-001+mat-002 → факт X unconfirmed + requested mat-003; mat-003 добавлен → fact с sourceId mat-003 (round-trip, AC 5.4).
-- **`src/pages/__tests__/ConsolePage.test.tsx`** (RTL, мок fetch): сценарий приёмки Req 6 — выбор 2/3 материалов, ввод обращения, запуск (assert POST-тело), сводка с фактами/чипами/unconfirmed/requested, клик «добавить материал» → assert нового POST с расширенными materialIds и отображения факта X со ссылкой mat-003; состояния idle/loading/success/error (400 и network-fail); SSR-smoke: `renderToString` без window не падает.
+- **`src/pages/__tests__/ConsolePage.test.tsx`** (RTL, мок fetch): сценарий приёмки Req 6 — выбор 2/3 материалов, ввод обращения, запуск (assert POST-тело), сводка с фактами/чипами/unconfirmed/requested, клик "Add material" → assert нового POST с расширенными materialIds и отображения факта X со ссылкой mat-003; состояния idle/loading/success/error (400 и network-fail); SSR-smoke: `renderToString` без window не падает.
 - **`src/theme/__tests__/themeParity.test.ts`**: объект `capsuleTheme.palette`/typography/shape сверяется с `themeParity.constants.ts` (значения, извлечённые из CSS эталона: bg #0a0c10, accent #ffba66, ink #e8ecf3, dim #7d8797, ok #4ade80, warn #fbbf24, denied #f87171, line #1f2632, radius 10/12/16/6, easing, clamp h1, mono-stack) — машинный чек-лист AC 6.3.
 - **Smoke (manual/CI)**: `yarn build` — bundle <500KB gzip (проверка размера артефакта); grep-инвариант: в `src/api`, `src/pages`, `src/components`, `src/lib` нет импортов `@aws-sdk/*`/сервисов (NFR 7.4).
 

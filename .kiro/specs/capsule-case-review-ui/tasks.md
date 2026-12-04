@@ -43,7 +43,7 @@
 
 - [ ] 3. Чистая логика и api-клиент
   - [ ] 3.1 Создать `src/lib/caseConsole.logic.ts`
-    - Enums (правило воркспейса — никаких строковых объединений): `WorkspaceState`, `ConsolePhase`, `FeedEventKind`, `LaunchBlockReason`; константы `DEMO_MATERIALS` (mat-001/002/003 с content, факт X — только mat-003), `DEMO_CASE_ID`
+    - Enums (правило воркспейса — никаких строковых объединений): `WorkspaceState`, `ConsolePhase`, `FeedEventKind`, `LaunchBlockReason`; константы `DEMO_MATERIALS` (mat-001/002/003 с content, факт X — только mat-003; title/content — английские), `DEMO_CASE_ID`
     - Чистые функции по сигнатурам design-дока: `updateSelection`, `validateLaunch`, `buildReviewRequest` (materialIds sorted, точно UI-выбор), `applyRequestedMaterial`, `buildSummaryViewModel`, `buildFeedLines`, `reduceWorkspaceState` (+ тип `WorkspaceEvent`)
     - Файлы: `src/lib/caseConsole.logic.ts`
     - Критерий: `tsc` проходит; ни одного обращения к DOM/React в модуле
@@ -87,17 +87,17 @@
     - Критерий: `tsc` проходит; в render нет window/Date.now/рандома
     - _Requirements: 1.1–1.5, 2.2, 3.2, 3.3, 3.7, 7.3_
   - [ ] 4.2 Создать `src/components/case/CaseReviewPanel.tsx`
-    - Селектор материалов (чипы mat-001/002/003 с selected-состоянием), multiline-TextField обращения (mono), кнопка запуска (variant cta; disabled при running/пустом выборе), инлайн-подсказка LaunchBlockReason при невалидном запуске (запрос не отправляется)
+    - Селектор материалов (чипы mat-001/002/003 с selected-состоянием), multiline-TextField обращения (mono), кнопка запуска "Run review" (variant cta; disabled при running/пустом выборе), инлайн-подсказка LaunchBlockReason при невалидном запуске (запрос не отправляется); все UI-тексты — английские (словарь из эталона `public/website/index.html`: "Run review", "Add material", "Loading…", "Review complete", "Request failed")
     - Файлы: `src/components/case/CaseReviewPanel.tsx`
     - Критерий: `tsc`; клик по чипу → `updateSelection` (Req 2.1)
     - _Requirements: 1.1, 1.2, 2.1, 2.6, 3.1, 3.2_
   - [ ] 4.3 Создать `src/components/case/SummaryPanel.tsx`
-    - View-model из `buildSummaryViewModel`: факты + чип sourceId + expandable-контент из DEMO-констант; unconfirmed (warn-стиль + reason + связанный requested); requested-блоки с кнопкой «добавить материал» → `onAddMaterial(materialId)` (расширяет выбор + повторный разбор)
+    - View-model из `buildSummaryViewModel`: факты + чип sourceId + expandable-контент из DEMO-констант; unconfirmed (warn-стиль + reason + связанный requested); requested-блоки с кнопкой "Add material" → `onAddMaterial(materialId)` (расширяет выбор + повторный разбор); UI-тексты — английские (заголовки секций "Facts" / "Unconfirmed" / "Requested materials", кнопка "Add material")
     - Файлы: `src/components/case/SummaryPanel.tsx`
     - Критерий: `tsc`; unconfirmed-факт всегда рендерится с возможным действием при непустом requested
     - _Requirements: 1.3, 2.3, 2.4, 2.5, 3.6, 5.2, 5.3_
   - [ ] 4.4 Создать `src/components/case/ConsoleFeed.tsx`
-    - Live-feed mono: строки из `buildFeedLines`, анимация `capsule-ln` (таймер в useEffect, гвард reduced-motion), мигающий курсор на последней строке в running, approve-панель «⚠ action requires human approval» при unconfirmed>0, status-bar, LinearProgress в running, error-Alert с retry
+    - Live-feed mono: строки из `buildFeedLines`, анимация `capsule-ln` (таймер в useEffect, гвард reduced-motion), мигающий курсор на последней строке в running, approve-панель "⚠ action requires human approval" при unconfirmed>0, status-bar, LinearProgress в running, error-Alert с retry; feed-строки и статусы — английские, словарь из эталона (`context in`, `policy`, `agent`, `guard`, `human`, `● runtime: healthy`, "Loading…", "Review complete", "Request failed", "Approve")
     - Файлы: `src/components/case/ConsoleFeed.tsx`
     - Критерий: `tsc`; нет обращений к window в render
     - _Requirements: 1.4, 3.2, 3.5, 4.4_
@@ -125,7 +125,7 @@
 
 - [ ] 7. RTL-сценарий приёмки Req 6 (мок fetch)
   - [ ]* 7.1 Сценарий через UI
-    - `src/pages/__tests__/ConsolePage.test.tsx` (мок глобального fetch, jsdom): выбор mat-001+mat-002 (без mat-003) → ввод обращения → запуск → assert POST-тело {caseId, message, materialIds:[mat-001,mat-002]} → сводка: факты с чипами двух материалов, факт X в unconfirmed с requested mat-003 (warn) → клик «добавить материал» → assert второго POST с materialIds:[mat-001,mat-002,mat-003] → факт X в facts с чипом mat-003 (AC 6.1, 6.2, 5.4)
+    - `src/pages/__tests__/ConsolePage.test.tsx` (мок глобального fetch, jsdom): выбор mat-001+mat-002 (без mat-003) → ввод обращения → запуск → assert POST-тело {caseId, message, materialIds:[mat-001,mat-002]} → сводка: факты с чипами двух материалов, факт X в unconfirmed с requested mat-003 (warn) → клик "Add material" → assert второго POST с materialIds:[mat-001,mat-002,mat-003] → факт X в facts с чипом mat-003 (AC 6.1, 6.2, 5.4); тестовые данные — английские
     - Состояния: idle (кнопка disabled без выбора), loading (LinearProgress, кнопка disabled), 400 → Alert с текстом {error}, 500/сеть → сообщение + retry
     - SSR-smoke: `renderToString(<ConsolePage …/>)` вне jsdom-окна не падает
     - Критерий: `yarn test --run` зелёный, все assert'ы сценария проходят
@@ -142,6 +142,7 @@
 
 ## Notes
 
+- **Language mandate: All implementation artifacts MUST be in English (code, comments, UI copy, feed lines, test data, commit messages). UI must contain no Russian text. Spec narrative remains Russian.**
 - Задачи с `*` — опциональные (не реализуются агентом автоматически); 3.3–3.7 и 7.1 помечены `*`, но сценарий приёмки Req 6 фактически требует их выполнения для валидации — пропускать только при нехватке окна.
 - Все property-тесты пишутся в один файл `caseConsole.logic.property.test.ts` — поэтому 3.3–3.6 разнесены по разным волнам dependency graph (конфликт записи одного файла).
 - Тест-инфраструктуры в проекте нет — задача 1 устанавливает её (vitest + jsdom + fast-check + RTL), это отклонение от «без новых библиотек» (Req 7.5) только в devDependencies, принято осознанно: без неё свойства UI-P1..UI-P3 и RTL-приёмка невыполнимы.

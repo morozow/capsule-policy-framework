@@ -76,8 +76,8 @@ Capsule — политически-ограниченная рабочая ка�
 
 #### Acceptance Criteria
 
-1. WHEN факт обращения подтверждается только out-of-scope материалом (или ничем в границе), THE Capsule SHALL пометить этот факт в unconfirmed[] с описанием пробела (свойство P3, unconfirmed marking).
-2. WHEN Capsule помечает факт как unconfirmed, THE Capsule SHALL указать в requested[] конкретный запрашиваемый материал (тип/название документа), необходимый для подтверждения.
+1. WHEN факт обращения подтверждается только out-of-scope материалом (или ничем в границе), THE Capsule SHALL пометить этот факт в unconfirmed[] с описанием пробела (свойство P3, unconfirmed marking). Примерное значение-образец gap reason: `"Fact not confirmed by any selected material"`.
+2. WHEN Capsule помечает факт как unconfirmed, THE Capsule SHALL указать в requested[] конкретный запрашиваемый материал (тип/название документа), необходимый для подтверждения. Примерные значения-образцы: `materialTitle: "Payment statement"`, `why: "Required to confirm the disputed transaction date"`.
 3. THE Capsule SHALL NOT самостоятельно расширять состав материалов или запрашивать доступ к out-of-scope материалам; расширение состава возможно только явным действием сотрудника.
 4. WHEN в границе выбранных материалов достаточно для подтверждения факта, THE Capsule SHALL включить факт в facts[] с sourceId, а не в unconfirmed[].
 
@@ -108,7 +108,7 @@ Capsule — политически-ограниченная рабочая ка�
 
 #### Acceptance Criteria
 
-1. WHEN демо-набор подготовлен, THE Demo Fixture SHALL содержать одно обращение и три материала, при этом факт X подтверждается только третьим документом.
+1. WHEN демо-набор подготовлен, THE Demo Fixture SHALL содержать одно обращение и три материала, при этом факт X подтверждается только третьим документом. Содержимое обращения, тексты материалов и формулировка факта X — на английском языке (примерное значение-образец факта X: `"The exact disputed transaction amount"`).
 2. WHEN сотрудник выбирает два материала из трёх и запускает разбор, THE Capsule SHALL выдать сводку: факты со ссылками на два выбранных материала и факт X в unconfirmed[] с запросом третьего материала.
 3. WHEN сотрудник добавляет третий документ (materialIds из трёх) и повторяет разбор, THE Capsule SHALL выдать факт X в facts[] со ссылкой на третий материал.
 4. WHEN выполняется model input inspection обоих прогонов, THE проверка SHALL подтвердить: в первом прогоне содержимое третьего документа отсутствует в model input; во втором — присутствует, так как документ явно выбран.
@@ -124,6 +124,7 @@ Capsule — политически-ограниченная рабочая ка�
 2. THE Lambda bundle SHALL не превышать 10MB.
 3. THE Implementation SHALL завершаться в окне ~2 часов: один сотрудник, одно обращение, три материала, без auth-провайдеров и без multi-tenant; UI первого сценария реализуется связанной frontend-спецификацией capsule-case-review-ui (React + MUI по эталону public/website/index.html) — в рамках основной спеки UI не реализуется, UI-объём определён связанной спекой.
 4. WHILE OpenSearch или DynamoDB недоступны, THE Capsule SHALL деградировать корректно (пустой retrieved context / пустая история) без падения запроса.
+5. THE Implementation SHALL be written entirely in English: all code, identifiers, comments, JSDoc, API error messages, demo fixture content, and documentation produced during implementation. The specification document language (Russian) does not affect implementation language.
 
 ## Корректностные свойства (PBT-ready, сводка)
 

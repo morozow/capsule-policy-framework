@@ -1,0 +1,183 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Create `src/types/case-review.types.ts`": [
+      {
+        "executionId": "9c3445d4-d474-46ae-9d07-624835e314b6",
+        "chatSessionId": "sess_1745a78d-f2bc-4b8c-9c24-6f071280534b",
+        "timestamp": 1796415014530
+      },
+      {
+        "executionId": "9c3445d4-d474-46ae-9d07-624835e314b6",
+        "chatSessionId": "sess_1745a78d-f2bc-4b8c-9c24-6f071280534b",
+        "timestamp": 1796415018272
+      }
+    ],
+    "1.2 Create `src/fixtures/demo-materials.ts`": [
+      {
+        "executionId": "9c3445d4-d474-46ae-9d07-624835e314b6",
+        "chatSessionId": "sess_1745a78d-f2bc-4b8c-9c24-6f071280534b",
+        "timestamp": 1796415014563
+      },
+      {
+        "executionId": "9c3445d4-d474-46ae-9d07-624835e314b6",
+        "chatSessionId": "sess_1745a78d-f2bc-4b8c-9c24-6f071280534b",
+        "timestamp": 1796415021219
+      }
+    ],
+    "1.3 Create `src/services/material-registry.service.ts`": [
+      {
+        "executionId": "9c3445d4-d474-46ae-9d07-624835e314b6",
+        "chatSessionId": "sess_1745a78d-f2bc-4b8c-9c24-6f071280534b",
+        "timestamp": 1796415014628
+      }
+    ],
+    "2.1 Implement `validateCaseReviewRequest` + `caseMemoryKey`": [
+      {
+        "executionId": "9c3445d4-d474-46ae-9d07-624835e314b6",
+        "chatSessionId": "sess_1745a78d-f2bc-4b8c-9c24-6f071280534b",
+        "timestamp": 1796415014660
+      }
+    ],
+    "2.2 Implement `filterRetrievedContext`": [
+      {
+        "executionId": "9c3445d4-d474-46ae-9d07-624835e314b6",
+        "chatSessionId": "sess_1745a78d-f2bc-4b8c-9c24-6f071280534b",
+        "timestamp": 1796415014680
+      }
+    ],
+    "2.3 Implement `buildBoundedContext`": [
+      {
+        "executionId": "9c3445d4-d474-46ae-9d07-624835e314b6",
+        "chatSessionId": "sess_1745a78d-f2bc-4b8c-9c24-6f071280534b",
+        "timestamp": 1796415014702
+      }
+    ],
+    "2.4 Implement `sanitizeCaseSummary`": [
+      {
+        "executionId": "9c3445d4-d474-46ae-9d07-624835e314b6",
+        "chatSessionId": "sess_1745a78d-f2bc-4b8c-9c24-6f071280534b",
+        "timestamp": 1796415014771
+      }
+    ],
+    "2.5 Write property test for request validation": [
+      {
+        "executionId": "9c3445d4-d474-46ae-9d07-624835e314b6",
+        "chatSessionId": "sess_1745a78d-f2bc-4b8c-9c24-6f071280534b",
+        "timestamp": 1796415014794
+      }
+    ],
+    "2.6 Write property test for allowlist filter": [
+      {
+        "executionId": "9c3445d4-d474-46ae-9d07-624835e314b6",
+        "chatSessionId": "sess_1745a78d-f2bc-4b8c-9c24-6f071280534b",
+        "timestamp": 1796415014818
+      }
+    ],
+    "2.7 Write property test for composition determinism": [
+      {
+        "executionId": "9c3445d4-d474-46ae-9d07-624835e314b6",
+        "chatSessionId": "sess_1745a78d-f2bc-4b8c-9c24-6f071280534b",
+        "timestamp": 1796415014843
+      }
+    ],
+    "2.8 Write property test for case-keyed history": [
+      {
+        "executionId": "9c3445d4-d474-46ae-9d07-624835e314b6",
+        "chatSessionId": "sess_1745a78d-f2bc-4b8c-9c24-6f071280534b",
+        "timestamp": 1796415014871
+      }
+    ],
+    "2.9 Write property test for provenance enforcement": [
+      {
+        "executionId": "9c3445d4-d474-46ae-9d07-624835e314b6",
+        "chatSessionId": "sess_1745a78d-f2bc-4b8c-9c24-6f071280534b",
+        "timestamp": 1796415014895
+      }
+    ],
+    "2.10 Write property test for requested validity": [
+      {
+        "executionId": "9c3445d4-d474-46ae-9d07-624835e314b6",
+        "chatSessionId": "sess_1745a78d-f2bc-4b8c-9c24-6f071280534b",
+        "timestamp": 1796415014923
+      }
+    ],
+    "3. Checkpoint - Boundary module complete": [
+      {
+        "executionId": "9c3445d4-d474-46ae-9d07-624835e314b6",
+        "chatSessionId": "sess_1745a78d-f2bc-4b8c-9c24-6f071280534b",
+        "timestamp": 1796415014955
+      }
+    ],
+    "4.1 Add `knnForMaterials` to `src/services/search.service.ts`": [
+      {
+        "executionId": "9c3445d4-d474-46ae-9d07-624835e314b6",
+        "chatSessionId": "sess_1745a78d-f2bc-4b8c-9c24-6f071280534b",
+        "timestamp": 1796415015036
+      }
+    ],
+    "4.2 Add `invokeCaseReview` to `src/services/bedrock.service.ts`": [
+      {
+        "executionId": "9c3445d4-d474-46ae-9d07-624835e314b6",
+        "chatSessionId": "sess_1745a78d-f2bc-4b8c-9c24-6f071280534b",
+        "timestamp": 1796415015060
+      }
+    ],
+    "5.1 Create `src/handlers/case-review.handlers.ts`": [
+      {
+        "executionId": "9c3445d4-d474-46ae-9d07-624835e314b6",
+        "chatSessionId": "sess_1745a78d-f2bc-4b8c-9c24-6f071280534b",
+        "timestamp": 1796415015080
+      }
+    ],
+    "5.2 Register materials tie and case-review lambda": [
+      {
+        "executionId": "9c3445d4-d474-46ae-9d07-624835e314b6",
+        "chatSessionId": "sess_1745a78d-f2bc-4b8c-9c24-6f071280534b",
+        "timestamp": 1796415015105
+      }
+    ],
+    "5.3 Write property test for handler orchestration and boundary isolation": [
+      {
+        "executionId": "9c3445d4-d474-46ae-9d07-624835e314b6",
+        "chatSessionId": "sess_1745a78d-f2bc-4b8c-9c24-6f071280534b",
+        "timestamp": 1796415015130
+      }
+    ],
+    "6. Checkpoint - Handler wired and isolated": [
+      {
+        "executionId": "9c3445d4-d474-46ae-9d07-624835e314b6",
+        "chatSessionId": "sess_1745a78d-f2bc-4b8c-9c24-6f071280534b",
+        "timestamp": 1796415015155
+      }
+    ],
+    "7.1 Create `src/handlers/__tests__/case-review.demo.test.ts`": [
+      {
+        "executionId": "9c3445d4-d474-46ae-9d07-624835e314b6",
+        "chatSessionId": "sess_1745a78d-f2bc-4b8c-9c24-6f071280534b",
+        "timestamp": 1796415015175
+      }
+    ],
+    "8.1 Build and type-check": [
+      {
+        "executionId": "9c3445d4-d474-46ae-9d07-624835e314b6",
+        "chatSessionId": "sess_1745a78d-f2bc-4b8c-9c24-6f071280534b",
+        "timestamp": 1796415015200
+      }
+    ],
+    "8.2 Verify NFR constraints": [
+      {
+        "executionId": "9c3445d4-d474-46ae-9d07-624835e314b6",
+        "chatSessionId": "sess_1745a78d-f2bc-4b8c-9c24-6f071280534b",
+        "timestamp": 1796415015237
+      }
+    ],
+    "9.1 Deploy to dev stage": [
+      {
+        "executionId": "9c3445d4-d474-46ae-9d07-624835e314b6",
+        "chatSessionId": "sess_1745a78d-f2bc-4b8c-9c24-6f071280534b",
+        "timestamp": 1796415015273
+      }
+    ]
+  }
+}

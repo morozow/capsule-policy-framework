@@ -30,8 +30,8 @@ Boundary Console — интерфейс первого рабочего сцен
 
 1. THE Boundary Console SHALL отображать селектор материалов демо-набора (mat-001, mat-002, mat-003) с визуальным состоянием selected (чипы/чекбоксы).
 2. THE Boundary Console SHALL отображать поле ввода обращения/поручения и кнопку запуска разбора.
-3. WHEN разбор завершён успешно, THE Boundary Console SHALL отобразить Summary Panel: факты со ссылками-источниками (чипы sourceId), блок unconfirmed в warn-стиле, блок requested с явным действием «добавить материал».
-4. THE Boundary Console SHALL отображать Live Feed со статусом выполнения разбора (loading/выполнено/ошибка) в mono-стиле эталона.
+3. WHEN разбор завершён успешно, THE Boundary Console SHALL отобразить Summary Panel: факты со ссылками-источниками (чипы sourceId), блок unconfirmed в warn-стиле, блок requested с явным действием "Add material".
+4. THE Boundary Console SHALL отображать Live Feed со статусом выполнения разбора (loading/выполнено/ошибка) в mono-стиле эталона; статусы отображаются английскими строками-эталонами: "Loading…", "Review complete", "Request failed"; кнопка запуска — "Run review", действие добавления материала — "Add material".
 5. THE Layout страницы SHALL соответствовать эталону: sticky top-bar (brand dot + nav + runtime status), main-грид 1.05fr/1fr, footer.
 
 ### Requirement 2: Действия сотрудника
@@ -43,7 +43,7 @@ Boundary Console — интерфейс первого рабочего сцен
 1. WHEN сотрудник переключает материал в селекторе, THE Material Selector SHALL изменять состав materialIds UI-состояния; состав меняется только этим явным действием.
 2. WHEN сотрудник нажимает кнопку запуска разбора, THE Boundary Console SHALL отправить POST /cases/review с телом {caseId, message, materialIds[]} из текущего UI-состояния.
 3. WHEN сводка содержит факт со sourceId, THE Summary Panel SHALL отображать sourceId как чип, идентифицирующий материал-источник.
-4. WHEN запрошенный материал (requested) доступен в демо-наборе, THE Boundary Console SHALL предлагать действие «добавить материал», которое добавляет его materialId в materialIds UI-состояния.
+4. WHEN запрошенный материал (requested) доступен в демо-наборе, THE Boundary Console SHALL предлагать действие "Add material", которое добавляет его materialId в materialIds UI-состояния.
 5. WHEN сотрудник подтверждает добавление материала, THE Boundary Console SHALL выполнить повторный разбор с расширенным materialIds (действие Add Material).
 6. WHEN сотрудник запускает разбор без выбранного обращения или без единого материала, THE Boundary Console SHALL не отправлять запрос и отображать инлайн-подсказку о незаполненном поле.
 
@@ -57,7 +57,7 @@ Boundary Console — интерфейс первого рабочего сцен
 2. WHILE разбор выполняется, THE Boundary Console SHALL отображать loading-состояние (Live Feed, неактивная кнопка запуска).
 3. WHEN разбор выполнен, THE Boundary Console SHALL отобразить сводку в состоянии успеха.
 4. WHEN бэкенд вернул 400, THE Boundary Console SHALL отобразить сообщение error из ответа {error} в состоянии ошибки.
-5. WHEN бэкенд вернул 500 или сеть недоступна, THE Boundary Console SHALL отобразить сообщение об ошибке разбора в состоянии ошибки с возможностью повторить.
+5. WHEN бэкенд вернул 500 или сеть недоступна, THE Boundary Console SHALL отобразить сообщение об ошибке разбора в состоянии ошибки с возможностью повторить; эталонные английские строки: "Request failed: service unavailable" и кнопка "Retry".
 6. WHEN сводка содержит unconfirmed-факт, THE Boundary Console SHALL отображать его с reason и связанным requested-материалом (warn-стиль + блок requested).
 7. WHEN материал добавлен и повторный разбор выполнен, THE Boundary Console SHALL отображать новый состав materialIds в селекторе и обновлённую сводку.
 
@@ -92,7 +92,7 @@ Boundary Console — интерфейс первого рабочего сцен
 #### Acceptance Criteria
 
 1. WHEN сотрудник выбирает 2 материала из 3 (без mat-003) и запускает разбор, THE Boundary Console SHALL отобразить сводку: факты со ссылками на два выбранных материала и факт X в unconfirmed с requested на третий материал.
-2. WHEN сотрудник нажимает «добавить материал» (mat-003) и подтверждает повторный разбор, THE Boundary Console SHALL отобразить факт X в facts со ссылкой mat-003.
+2. WHEN сотрудник нажимает "Add material" (mat-003) и подтверждает повторный разбор, THE Boundary Console SHALL отобразить факт X в facts со ссылкой mat-003.
 3. THE Тема и эффекты консоли SHALL проходить по-элементную сверку с эталоном (чек-лист: цвета палитры, типографика h1/feed/chips, радиусы, grid-фон, hover-поворот консоли, анимация строк, курсор, approve-панель, cta hover, reduced-motion).
 
 ### Requirement 7: Нефункциональные ограничения
@@ -106,3 +106,4 @@ Boundary Console — интерфейс первого рабочего сцен
 3. WHILE выполняется первый рендер (SSR/гидратация), THE src-код SHALL не обращаться к window/document (браузерные API только в useEffect или гвардах); первый рендер сервера и клиента SHALL совпадать.
 4. THE Implementation SHALL не включать AWS SDK и серверные сервисы (bedrock/memory/search) в браузерный бандл; UI обращается только к POST /cases/review.
 5. THE Implementation SHALL завершаться в окне ~2 часов: один экран, один сценарий, без дополнительных библиотек сверх MUI + Emotion.
+6. THE Frontend implementation SHALL be written entirely in English: all code, identifiers, comments, UI labels, button texts, status messages, error messages, feed lines, and test data. No Russian text SHALL appear in the user interface.
