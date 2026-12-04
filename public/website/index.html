@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Capsule — Boundary Console</title>
+  <style>
+    /* ── V2 · LIVE BOUNDARY CONSOLE ────────────────────────────────
+     The hero doesn't describe the product — it runs it.
+     A live policy console: context in, checks, human approval.
+     Pattern: Vercel/Supabase terminal hero.
+  ─────────────────────────────────────────────────────────────── */
+    :root {
+      --ink: #e8ecf3;
+      --dim: #7d8797;
+      --accent: #ffba66;
+      --ok: #4ade80;
+      --warn: #fbbf24;
+      --bg: #0a0c10;
+      --panel: #10141b;
+      --line: #1f2632;
+      --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      --ease: cubic-bezier(.22, .61, .36, 1);
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse 70% 50% at 50% -10%, #1a2130, transparent),
+        var(--bg);
+      color: var(--ink);
+      font: 16px/1.55 system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100svh;
+      display: grid;
+      grid-template-rows: auto 1fr auto
+    }
+
+    /* faint engineering grid */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(#ffffff08 1px, transparent 1px) 0 0/100% 56px,
+        linear-gradient(90deg, #ffffff08 1px, transparent 1px) 0 0/56px 100%;
+      mask: radial-gradient(ellipse at 50% 30%, #000 30%, transparent 75%)
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px clamp(16px, 4vw, 44px);
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      background: #0a0c10dd;
+      backdrop-filter: blur(8px);
+      z-index: 5
+    }
+
+    .brand {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      font-weight: 800;
+      letter-spacing: -.01em
+    }
+
+    .brand .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      background: var(--accent);
+      box-shadow: 0 0 14px var(--accent)
+    }
+
+    .top nav {
+      display: flex;
+      gap: 1.6em;
+      font: 600 .82rem/1 system-ui;
+      color: var(--dim)
+    }
+
+    .top nav a {
+      color: inherit;
+      text-decoration: none;
+      transition: color .2s
+    }
+
+    .top nav a:hover {
+      color: var(--accent)
+    }
+
+    @media(max-width:720px) {
+      .top nav {
+        display: none
+      }
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: clamp(24px, 4vw, 64px);
+      align-items: center;
+      width: min(1180px, 92vw);
+      margin: 0 auto;
+      padding: 5svh 0
+    }
+
+    @media(max-width:960px) {
+      main {
+        grid-template-columns: 1fr
+      }
+    }
+
+    h1 {
+      font-size: clamp(2.4rem, 5.4vw, 4.3rem);
+      line-height: 1;
+      letter-spacing: -.03em;
+      margin: .4em 0 .5em
+    }
+
+    h1 em {
+      font-style: normal;
+      color: var(--accent);
+      text-decoration: underline;
+      text-decoration-thickness: 3px;
+      text-underline-offset: 8px;
+      text-decoration-color: #ffba6666
+    }
+
+    .lede {
+      color: #b9c1cd;
+      max-width: 52ch;
+      font-size: 1.05rem
+    }
+
+    .lede b {
+      color: var(--ink)
+    }
+
+    .cta-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 2rem;
+      flex-wrap: wrap
+    }
+
+    .cta {
+      padding: .9em 1.6em;
+      border-radius: 10px;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #15110c;
+      font: 700 .92rem system-ui;
+      cursor: pointer;
+      transition: transform .25s var(--ease), box-shadow .25s
+    }
+
+    .cta:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 34px #ffba6633
+    }
+
+    .cta.ghost {
+      background: transparent;
+      color: var(--ink);
+      border-color: var(--line)
+    }
+
+    .cta.ghost:hover {
+      border-color: var(--accent);
+      box-shadow: none
+    }
+
+    /* console */
+    .console {
+      background: linear-gradient(180deg, #131824, #0d1119);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 30px 80px #000000aa;
+      transform: perspective(1200px) rotateY(-4deg) rotateX(1.5deg);
+      transition: transform .6s var(--ease)
+    }
+
+    .console:hover {
+      transform: none
+    }
+
+    .console .bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line);
+      background: #0e131c
+    }
+
+    .console .bar i {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #2a3242
+    }
+
+    .console .bar i:first-child {
+      background: #ff5f57
+    }
+
+    .console .bar i:nth-child(2) {
+      background: #febc2e
+    }
+
+    .console .bar i:nth-child(3) {
+      background: #28c840
+    }
+
+    .console .bar span {
+      margin-left: auto;
+      color: var(--dim);
+      font: 600 .68rem/1 var(--mono);
+      letter-spacing: .08em
+    }
+
+    .feed {
+      height: 380px;
+      padding: 18px 20px;
+      font: .84rem/1.75 var(--mono);
+      overflow: hidden
+    }
+
+    .feed .ln {
+      display: grid;
+      grid-template-columns: 64px 1fr;
+      gap: 14px;
+      opacity: 0;
+      transform: translateY(6px);
+      animation: ln .45s var(--ease) forwards
+    }
+
+    @keyframes ln {
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    .feed .t {
+      color: var(--dim)
+    }
+
+    .feed .k {
+      color: #8fa3bd
+    }
+
+    .feed .v {
+      color: var(--ink)
+    }
+
+    .chip {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 6px;
+      font-size: .72rem;
+      margin: 1px 3px 1px 0;
+      border: 1px solid #2c3646;
+      background: #1a2230;
+      color: #aebccd
+    }
+
+    .chip.hot {
+      border-color: #ffba6688;
+      color: var(--accent);
+      background: #2a2013
+    }
+
+    .ok {
+      color: var(--ok)
+    }
+
+    .warn {
+      color: var(--warn)
+    }
+
+    .denied {
+      color: #f87171
+    }
+
+    .approve {
+      margin-top: 14px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 12px 14px;
+      border: 1px dashed #ffba6655;
+      border-radius: 12px;
+      background: #1a1509;
+      font: .8rem var(--mono);
+      color: #d8c9a8;
+      opacity: 0;
+      transition: opacity .4s
+    }
+
+    .approve.show {
+      opacity: 1
+    }
+
+    .approve button {
+      margin-left: auto;
+      padding: 7px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #15110c;
+      font: 700 .78rem system-ui
+    }
+
+    .approve button:hover {
+      filter: brightness(1.1)
+    }
+
+    .status {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      padding: 12px;
+      color: var(--dim);
+      font: .72rem var(--mono);
+      border-top: 1px solid var(--line)
+    }
+
+    .status b {
+      color: var(--ok)
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 8px;
+      height: 15px;
+      background: var(--accent);
+      vertical-align: -2px;
+      animation: blink 1s steps(2) infinite
+    }
+
+    @keyframes blink {
+      50% {
+        opacity: 0
+      }
+    }
+
+    footer {
+      padding: 22px;
+      text-align: center;
+      color: var(--dim);
+      font: .82rem system-ui;
+      border-top: 1px solid var(--line)
+    }
+
+    footer b {
+      color: var(--ink)
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      .feed .ln {
+        opacity: 1;
+        transform: none;
+        animation: none
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="top">
+    <div class="brand"><span class="dot"></span>Capsule</div>
+    <nav>
+      <a href="#">Boundary</a><a href="#">Approvals</a><a href="#">Compliance</a><a href="#">Spec</a>
+    </nav>
+    <span style="font:600 .74rem/1 var(--mono);color:var(--ok)">● runtime: healthy</span>
+  </header>
+
+  <main>
+    <div>
+      <p style="color:var(--accent);font:600 .78rem/1 system-ui;letter-spacing:.22em;
+      text-transform:uppercase;margin:0">Trust infrastructure</p>
+      <h1>AI that asks<br>before it <em>acts</em>.</h1>
+      <p class="lede">
+        A bounded workspace where <b>people choose the context</b>, a <b>policy engine checks every
+          action</b>, and consequential steps wait for <b>human approval</b>. Not a demo — an
+        infrastructure you can audit, test and buy against.
+      </p>
+      <div class="cta-row">
+        <button class="cta">Request early access</button>
+        <button class="cta ghost">Read the open spec</button>
+      </div>
+      <p style="margin-top:1.4rem;color:var(--dim);font:.8rem var(--mono)">
+        $ capsule run --task "customer-messages" --policy strict
+      </p>
+    </div>
+
+    <div class="console" id="console" aria-live="polite">
+      <div class="bar"><i></i><i></i><i></i><span>capsule · policy console</span></div>
+      <div class="feed" id="feed"></div>
+      <div class="approve" id="approve">
+        ⚠ action requires human approval
+        <button id="approveBtn">Approve</button>
+      </div>
+      <div class="status"><b>●</b> agent executing inside selected context</div>
+    </div>
+  </main>
+
+  <footer>
+    The capsule is small. <b>The system it enables is not.</b> — Kiroween · Raman Marozau
+  </footer>
+
+  <script>
+    // ── live feed script: the hero literally runs a Capsule turn ──
+    const feed = document.getElementById("feed");
+    const now = () => new Date().toTimeString().slice(0, 8);
+    const script = [
+      { c: '<span class="k">context</span> <span class="v">customer-messages</span> <span class="chip hot">SELECTED BY WORKER</span>' },
+      { c: '<span class="k">in</span> <span class="v">inbox-2026-12.zip</span> <span class="chip">A01</span><span class="chip">A03</span><span class="chip">P02</span> <span class="ok">✓ within scope</span>' },
+      { c: '<span class="k">policy</span> <span class="v">strict</span> — tools: <span class="chip">read</span><span class="chip">draft</span> <span class="denied">✗ send</span> <span class="denied">✗ delete</span>' },
+      { c: '<span class="k">agent</span> drafting reply to ticket #481 <span class="ok">…</span>' },
+      { c: '<span class="k">draft</span> ready · 3 citations · provenance attached <span class="ok">✓</span>' },
+      { c: '<span class="k">guard</span> <span class="warn">⚠ outbound action</span> → escalation required' },
+      { c: '<span class="k">human</span> worker@site1 notified · awaiting decision' }
+    ];
+    let i = 0;
+    function addLine() {
+      if (i >= script.length) { showApprove(); return }
+      const d = document.createElement("div");
+      d.className = "ln";
+      d.innerHTML = `<span class="t">${now()}</span><span>${script[i].c}</span>`;
+      feed.appendChild(d);
+      feed.scrollTop = feed.scrollHeight;
+      i++;
+      setTimeout(addLine, 620 + Math.random() * 420);
+    }
+    function showApprove() {
+      const a = document.getElementById("approve");
+      a.classList.add("show");
+      const d = document.createElement("div");
+      d.className = "ln";
+      d.innerHTML = `<span class="t">${now()}</span><span><span class="cursor"></span></span>`;
+      feed.appendChild(d); feed.scrollTop = feed.scrollHeight;
+    }
+    document.getElementById("approveBtn").addEventListener("click", e => {
+      e.target.textContent = "Approved ✓"; e.target.disabled = true;
+      const d = document.createElement("div"); d.className = "ln";
+      d.innerHTML = `<span class="t">${now()}</span><span><span class="ok">✓ released by worker</span> · audit entry #1183 written</span>`;
+      feed.appendChild(d); feed.scrollTop = feed.scrollHeight;
+      setTimeout(() => { // restart the whole turn, like a real workload
+        feed.innerHTML = ""; document.getElementById("approve").classList.remove("show");
+        e.target.textContent = "Approve"; e.target.disabled = false; i = 0; addLine();
+      }, 2600);
+    });
+    addLine();
+  </script>
+</body>
+
+</html>
