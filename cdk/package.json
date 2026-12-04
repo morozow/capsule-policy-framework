@@ -1,0 +1,28 @@
+{
+  "name": "capsule-policy-framework-cdk",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CDK infrastructure for capsule-policy-framework",
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc -w",
+    "synth": "cdk synth",
+    "deploy": "cdk deploy --all",
+    "deploy:dev": "cdk deploy --context stage=dev --all",
+    "deploy:staging": "cdk deploy --context stage=staging --all",
+    "deploy:prod": "cdk deploy --context stage=prod --all",
+    "diff": "cdk diff",
+    "destroy": "cdk destroy"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "aws-cdk": "^2.100.0",
+    "ts-node": "^10.9.0",
+    "typescript": "^5.0.0"
+  },
+  "dependencies": {
+    "@worktif/runtime": "^0.6.0-rc.5",
+    "aws-cdk-lib": "^2.100.0",
+    "constructs": "^10.0.0"
+  }
+}
