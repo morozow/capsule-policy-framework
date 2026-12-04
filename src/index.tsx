@@ -9,6 +9,7 @@ import * as React from 'react';
 import { ErrorBoundary, runtime, runtimeRouter } from '@worktif/runtime';
 
 import { AiTies } from './ties/ai.ties';
+import { caseReviewHandler } from './handlers/case-review.handlers';
 import { chatHandler } from './handlers/chat.handlers';
 
 import runtimeConfig from 'runtime.config';
@@ -41,23 +42,24 @@ runtime({
     // Microservice registry with service definitions
     // Each key is a domain name, value contains ties and lambdas
     register: {
-      // ================================================================
-      // AI Chat Microservice
-      // ================================================================
-      // The chat microservice handles AI-powered conversations using:
-      // - AWS Bedrock for AI model invocation
-      // - DynamoDB for session memory persistence
-      // - OpenSearch for vector similarity search (RAG pattern)
-      ai: {
-        // Ties – shared domain models / dependencies used by this module
-        // These are injected into all related Lambdas
-        ties: [AiTies],
+        // ================================================================
+        // AI Chat Microservice
+        // ================================================================
+        // The chat microservice handles AI-powered conversations using:
+        // - AWS Bedrock for AI model invocation
+        // - DynamoDB for session memory persistence
+        // - OpenSearch for vector similarity search (RAG pattern)
+        ai: {
+            // Ties – shared domain models / dependencies used by this module
+            // These are injected into all related Lambdas
+            ties: [AiTies],
 
-        // Lambda handlers for the "ai" domain
-        // Each handler is wired into the API according to Runtime Web conventions
-        lambdas: [
-          chatHandler,
-        ],
-      },
+            // Lambda handlers for the "ai" domain
+            // Each handler is wired into the API according to Runtime Web conventions
+            lambdas: [
+                chatHandler,
+                caseReviewHandler,
+            ],
+        },
     },
 });

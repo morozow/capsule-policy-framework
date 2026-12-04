@@ -21,6 +21,11 @@ import {
     type InvokeModelCommandInput,
 } from '@aws-sdk/client-bedrock-runtime';
 import type { ConversationMessage, RelevantDocument } from '../types/chat.types';
+import type {
+    BoundedModelInput,
+    CapturedModelInput,
+    CaseReviewInvokeParams,
+} from '../types/case-review.types';
 
 /**
  * Parameters for invoking the Bedrock model.
@@ -90,7 +95,7 @@ export class BedrockService {
      */
     constructor() {
         this.client = new BedrockRuntimeClient({
-          region: process.env.AWS_REGION || 'us-east-1',
+            region: process.env.AWS_REGION || 'us-east-1',
         });
         this.modelId =
             process.env.BEDROCK_MODEL_ID || 'openai.gpt-oss-120b-1:0';
@@ -145,6 +150,63 @@ export class BedrockService {
         } catch (error) {
             const errorMessage = this.formatError(error);
             throw new Error(`Bedrock invocation failed: ${errorMessage}`);
+        }
+    }
+
+    /**
+     * Invokes the Bedrock model with a pre-assembled policy boundary.
+     *
+     * Unlike `invoke`, this method does NOT assemble the prompt itself.
+     * The caller (caseReviewHandler) is responsible for building the
+     * boundary via `buildBoundedContext` before this call is made (Req 2.1).
+     *
+     * The optional `onModelInput` interceptor fires with the exact input
+     * immediately BEFORE the InvokeModelCommand is dispatched — enabling
+     * machine-verifiable P1 inspection without touching the return path (Req 7.3).
+     *
+     * @param params - Pre-assembled boundary and optional inspection interceptor
+     * @returns Raw model output text (JSON parsing is left to sanitizeCaseSummary)
+     * @throws Error if the Bedrock API call fails
+     */
+    async invokeCaseReview(params: CaseReviewInvokeParams): Promise<string> {
+        const { bounded, onModelInput } = params;
+
+        const capturedInput: CapturedModelInput = {
+            systemPrompt: bounded.systemPrompt,
+            messages: bounded.messages,
+            contextDocs: bounded.contextDocs,
+        };
+
+        // Fire the interceptor BEFORE the Bedrock call (Req 7.1, 7.3).
+        // The interceptor receives the same object that becomes the request body,
+        // so subscribers see exactly what the model receives.
+        if (onModelInput) {
+            onModelInput(capturedInput);
+        }
+
+        const requestBody = {
+            anthropic_version: 'bedrock-2023-05-31',
+            max_tokens: 4096,
+            system: bounded.systemPrompt,
+            messages: bounded.messages,
+        };
+
+        const input: InvokeModelCommandInput = {
+            modelId: this.modelId,
+            contentType: 'application/json',
+            accept: 'application/json',
+            body: JSON.stringify(requestBody),
+        };
+
+        try {
+            const command = new InvokeModelCommand(input);
+            const response = await this.client.send(command);
+
+            // Return raw text — sanitizeCaseSummary owns JSON parsing (Req 4.3).
+            return this.parseResponse(response.body);
+        } catch (error) {
+            const errorMessage = this.formatError(error);
+            throw new Error(`Bedrock case review invocation failed: ${errorMessage}`);
         }
     }
 

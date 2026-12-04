@@ -163,6 +163,80 @@ export class SearchService {
     }
 
     /**
+     * Performs KNN search restricted to documents whose `metadata.materialId`
+     * is within the provided allowlist.  Used by the case-review handler to
+     * enforce query-level boundary isolation before the post-filter in
+     * `case-boundary.service.ts` applies as a second line of defence (Req 2.2, 9.4).
+     *
+     * Mirrors the same bool-query structure as `knn`, adding a `terms` filter
+     * so OpenSearch never returns documents outside the selected material set.
+     *
+     * @param query       - The search query string
+     * @param k           - Number of nearest neighbours to return
+     * @param materialIds - Allowlist of materialId values to restrict results to
+     * @returns Array of relevant documents or `[]` on unavailability / error
+     *
+     * @example
+     * ```typescript
+     * const docs = await searchService.knnForMaterials('disputed amount', 5, ['mat-001', 'mat-003']);
+     * ```
+     */
+    async knnForMaterials(query: string, k: number, materialIds: string[]): Promise<RelevantDocument[]> {
+        if (!this.client || !this.endpoint) {
+            console.warn(
+                '[SearchService] OpenSearch endpoint not configured. ' +
+                'knnForMaterials returning empty results.'
+            );
+            return [];
+        }
+
+        try {
+            const response = (await this.client.search({
+                index: this.indexName,
+                body: {
+                    size: k,
+                    query: {
+                        bool: {
+                            should: [
+                                {
+                                    match: {
+                                        content: {
+                                            query: query,
+                                            boost: 1.0,
+                                        },
+                                    },
+                                },
+                            ],
+                            filter: [
+                                {
+                                    terms: {
+                                        'metadata.materialId': materialIds,
+                                    },
+                                },
+                            ],
+                        },
+                    },
+                    sort: [{ _score: { order: 'desc' } }],
+                },
+            })) as OpenSearchResponse;
+
+            const hits = response.body.hits.hits;
+            return hits.map((hit: OpenSearchHit) => ({
+                id: hit._id,
+                content: hit._source.content,
+                score: hit._score,
+                metadata: hit._source.metadata,
+            }));
+        } catch (error) {
+            console.warn(
+                '[SearchService] knnForMaterials query failed. Returning empty results.',
+                error instanceof Error ? error.message : String(error)
+            );
+            return [];
+        }
+    }
+
+    /**
      * Performs KNN search with a pre-computed embedding vector.
      * Use this method when you have already converted the query to an embedding.
      *

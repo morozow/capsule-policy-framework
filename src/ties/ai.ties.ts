@@ -7,6 +7,7 @@
 
 import type { PureContainer } from '@worktif/utils';
 import { BedrockService } from '../services/bedrock.service';
+import { MaterialRegistry } from '../services/material-registry.service';
 import { MemoryService } from '../services/memory.service';
 import { SearchService } from '../services/search.service';
 
@@ -53,6 +54,10 @@ export class AiTies {
             target: SearchService,
             deps: [],
         },
+        materials: {
+            target: MaterialRegistry,
+            deps: [],
+        },
     };
 
     /**
@@ -73,6 +78,10 @@ export class AiTies {
             },
             ['search']: {
                 target: SearchService,
+                deps: [],
+            },
+            ['materials']: {
+                target: MaterialRegistry,
                 deps: [],
             },
         });
