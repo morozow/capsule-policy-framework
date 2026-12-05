@@ -71,3 +71,7 @@ temp/
 
 # CMake build directories
 cmake-build-debug/
+
+# E2E output
+out/e2e-results/
+playwright-report/

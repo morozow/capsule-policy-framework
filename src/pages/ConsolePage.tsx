@@ -588,7 +588,7 @@ export default function ConsolePage(): JSX.Element {
                                 canLaunch={canLaunch}
                                 blockReason={blockReason}
                                 onLaunch={handleLaunch}
-                                launchDisabled={isRunning}
+                                launchDisabled={isRunning || !canLaunch}
                             />
                         </Box>
                     </Stack>

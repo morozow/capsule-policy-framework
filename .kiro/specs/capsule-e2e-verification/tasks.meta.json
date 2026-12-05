@@ -1,0 +1,158 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Add `@playwright/test` to `package.json` and register the `test:e2e` script": [
+      {
+        "executionId": "78e4f2a9-8df4-4c5c-8ad3-0529bc339071",
+        "chatSessionId": "sess_d0f101cd-a8b3-49a4-8bfe-3371527a8990",
+        "timestamp": 1796496497422
+      },
+      {
+        "executionId": "78e4f2a9-8df4-4c5c-8ad3-0529bc339071",
+        "chatSessionId": "sess_d0f101cd-a8b3-49a4-8bfe-3371527a8990",
+        "timestamp": 1796496500512
+      },
+      {
+        "executionId": "78e4f2a9-8df4-4c5c-8ad3-0529bc339071",
+        "chatSessionId": "sess_d0f101cd-a8b3-49a4-8bfe-3371527a8990",
+        "timestamp": 1796496648310
+      }
+    ],
+    "2. Add E2E output directories to `.gitignore`": [
+      {
+        "executionId": "78e4f2a9-8df4-4c5c-8ad3-0529bc339071",
+        "chatSessionId": "sess_d0f101cd-a8b3-49a4-8bfe-3371527a8990",
+        "timestamp": 1796496497459
+      },
+      {
+        "executionId": "78e4f2a9-8df4-4c5c-8ad3-0529bc339071",
+        "chatSessionId": "sess_d0f101cd-a8b3-49a4-8bfe-3371527a8990",
+        "timestamp": 1796496652479
+      },
+      {
+        "executionId": "78e4f2a9-8df4-4c5c-8ad3-0529bc339071",
+        "chatSessionId": "sess_d0f101cd-a8b3-49a4-8bfe-3371527a8990",
+        "timestamp": 1796496695376
+      }
+    ],
+    "3. Create `playwright.config.ts` at the repository root": [
+      {
+        "executionId": "78e4f2a9-8df4-4c5c-8ad3-0529bc339071",
+        "chatSessionId": "sess_d0f101cd-a8b3-49a4-8bfe-3371527a8990",
+        "timestamp": 1796496497483
+      },
+      {
+        "executionId": "78e4f2a9-8df4-4c5c-8ad3-0529bc339071",
+        "chatSessionId": "sess_d0f101cd-a8b3-49a4-8bfe-3371527a8990",
+        "timestamp": 1796496655077
+      },
+      {
+        "executionId": "78e4f2a9-8df4-4c5c-8ad3-0529bc339071",
+        "chatSessionId": "sess_d0f101cd-a8b3-49a4-8bfe-3371527a8990",
+        "timestamp": 1796496697375
+      }
+    ],
+    "4. Create `e2e/fixtures/summary.fixture.ts` with typed fixture constants": [
+      {
+        "executionId": "78e4f2a9-8df4-4c5c-8ad3-0529bc339071",
+        "chatSessionId": "sess_d0f101cd-a8b3-49a4-8bfe-3371527a8990",
+        "timestamp": 1796496497527
+      },
+      {
+        "executionId": "78e4f2a9-8df4-4c5c-8ad3-0529bc339071",
+        "chatSessionId": "sess_d0f101cd-a8b3-49a4-8bfe-3371527a8990",
+        "timestamp": 1796496699711
+      },
+      {
+        "executionId": "78e4f2a9-8df4-4c5c-8ad3-0529bc339071",
+        "chatSessionId": "sess_d0f101cd-a8b3-49a4-8bfe-3371527a8990",
+        "timestamp": 1796496877153
+      }
+    ],
+    "5. Create `e2e/tests/console.render.test.ts` — Requirement 3": [
+      {
+        "executionId": "78e4f2a9-8df4-4c5c-8ad3-0529bc339071",
+        "chatSessionId": "sess_d0f101cd-a8b3-49a4-8bfe-3371527a8990",
+        "timestamp": 1796496497547
+      },
+      {
+        "executionId": "78e4f2a9-8df4-4c5c-8ad3-0529bc339071",
+        "chatSessionId": "sess_d0f101cd-a8b3-49a4-8bfe-3371527a8990",
+        "timestamp": 1796496880200
+      },
+      {
+        "executionId": "78e4f2a9-8df4-4c5c-8ad3-0529bc339071",
+        "chatSessionId": "sess_d0f101cd-a8b3-49a4-8bfe-3371527a8990",
+        "timestamp": 1796497359463
+      }
+    ],
+    "6. Create `e2e/tests/boundary.test.ts` — Requirement 6": [
+      {
+        "executionId": "78e4f2a9-8df4-4c5c-8ad3-0529bc339071",
+        "chatSessionId": "sess_d0f101cd-a8b3-49a4-8bfe-3371527a8990",
+        "timestamp": 1796496497569
+      },
+      {
+        "executionId": "78e4f2a9-8df4-4c5c-8ad3-0529bc339071",
+        "chatSessionId": "sess_d0f101cd-a8b3-49a4-8bfe-3371527a8990",
+        "timestamp": 1796496882671
+      },
+      {
+        "executionId": "78e4f2a9-8df4-4c5c-8ad3-0529bc339071",
+        "chatSessionId": "sess_d0f101cd-a8b3-49a4-8bfe-3371527a8990",
+        "timestamp": 1796497362161
+      }
+    ],
+    "7. Create `e2e/tests/scenario.test.ts` — Requirement 4": [
+      {
+        "executionId": "78e4f2a9-8df4-4c5c-8ad3-0529bc339071",
+        "chatSessionId": "sess_d0f101cd-a8b3-49a4-8bfe-3371527a8990",
+        "timestamp": 1796496497586
+      },
+      {
+        "executionId": "78e4f2a9-8df4-4c5c-8ad3-0529bc339071",
+        "chatSessionId": "sess_d0f101cd-a8b3-49a4-8bfe-3371527a8990",
+        "timestamp": 1796496885189
+      },
+      {
+        "executionId": "78e4f2a9-8df4-4c5c-8ad3-0529bc339071",
+        "chatSessionId": "sess_d0f101cd-a8b3-49a4-8bfe-3371527a8990",
+        "timestamp": 1796497365452
+      }
+    ],
+    "8. Create `e2e/tests/theme.test.ts` — Requirement 5": [
+      {
+        "executionId": "78e4f2a9-8df4-4c5c-8ad3-0529bc339071",
+        "chatSessionId": "sess_d0f101cd-a8b3-49a4-8bfe-3371527a8990",
+        "timestamp": 1796496497607
+      },
+      {
+        "executionId": "78e4f2a9-8df4-4c5c-8ad3-0529bc339071",
+        "chatSessionId": "sess_d0f101cd-a8b3-49a4-8bfe-3371527a8990",
+        "timestamp": 1796496887887
+      },
+      {
+        "executionId": "78e4f2a9-8df4-4c5c-8ad3-0529bc339071",
+        "chatSessionId": "sess_d0f101cd-a8b3-49a4-8bfe-3371527a8990",
+        "timestamp": 1796497368292
+      }
+    ],
+    "9. Run the delivery gate — confirm the suite exits 0": [
+      {
+        "executionId": "78e4f2a9-8df4-4c5c-8ad3-0529bc339071",
+        "chatSessionId": "sess_d0f101cd-a8b3-49a4-8bfe-3371527a8990",
+        "timestamp": 1796496497626
+      },
+      {
+        "executionId": "78e4f2a9-8df4-4c5c-8ad3-0529bc339071",
+        "chatSessionId": "sess_d0f101cd-a8b3-49a4-8bfe-3371527a8990",
+        "timestamp": 1796497371178
+      },
+      {
+        "executionId": "78e4f2a9-8df4-4c5c-8ad3-0529bc339071",
+        "chatSessionId": "sess_d0f101cd-a8b3-49a4-8bfe-3371527a8990",
+        "timestamp": 1796497821039
+      }
+    ]
+  }
+}
