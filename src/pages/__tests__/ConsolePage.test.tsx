@@ -21,7 +21,7 @@
 
 import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach, type MockInstance } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { render, screen, waitFor, within, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ThemeProvider } from '@mui/material/styles';
 
@@ -193,7 +193,8 @@ describe('ConsolePage — idle state', () => {
         await user.type(textarea, ASSIGNMENT_MESSAGE);
 
         const runButton = screen.getByRole('button', { name: /run review/i });
-        await user.click(runButton);
+        expect(runButton).toBeDisabled();
+        fireEvent.click(runButton);
 
         expect(fetchSpy).not.toHaveBeenCalled();
     });

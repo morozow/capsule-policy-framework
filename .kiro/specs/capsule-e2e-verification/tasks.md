@@ -164,6 +164,34 @@ PBT does not apply to this feature. Every acceptance criterion describes a fixed
   - If any test fails: task is NOT complete — fix the failing test or the implementation, then re-run
   - _Requirements: 1.1, 1.2, 1.3, 1.4_
 
+- [ ] 10. Create `e2e/tests/homepage.test.ts` — BUG-003 homepage redirect
+  - Create the file `e2e/tests/homepage.test.ts`
+  - Group all tests under `test.describe('homepage redirect', ...)`
+  - Test `'navigating to / does not show scaffolding copy'`:
+    - `await page.goto('/')`
+    - `await page.waitForURL('**/console', { timeout: 5000 }).catch(() => {})` — wait for redirect if it happens, ignore timeout
+    - Assert `await expect(page.getByText('AI Chat Application')).not.toBeVisible()`
+    - Assert `await expect(page.getByText('Capsule').first()).toBeVisible()` — either brand or redirect target
+  - Test `'/ redirects to /console or renders brand content'`:
+    - `await page.goto('/')`
+    - Await URL change OR brand text visible
+    - Assert: final URL contains `/console` OR `page.getByText('Capsule')` is visible
+  - Completion criterion: `npx playwright test homepage.test.ts` passes
+  - _Requirements: 8.1, BUG-003 (`capsule-production-defects`) AC 2.3_
+
+- [ ] 11. Bugfix delivery cycle — resolve BUG-001, BUG-002, BUG-003 and re-run full suite
+  - See `capsule-production-defects` bugfix spec for all three fixes
+  - Run `npm run test:e2e` — ALL five test files must pass: `console.render`, `boundary`, `scenario`, `homepage`, `theme`
+  - If any test fails: fix the failing implementation, re-run — task is NOT done until exit 0
+  - Record the first full passing run as the delivery confirmation for all three bugfix specs
+  - Files modified:
+    - `src/services/bedrock.service.ts` (BUG-001)
+    - `.env.example` (BUG-001 — add `CAPSULE_MOCK_BEDROCK=true`)
+    - `e2e/tests/theme.test.ts` (BUG-002 — add button color assertion)
+    - `src/pages/HomePage.tsx` (BUG-003)
+  - Completion criterion: `npm run test:e2e` exits 0, all 5 test files in the output show PASSED
+  - _Requirements: 7.1, 7.2, 7.3, 7.4, 8.1, 8.2, 8.3, 8.4, 1.1, 1.2, 1.3, 1.4_
+
 ## Task Dependency Graph
 
 ```json
@@ -172,8 +200,9 @@ PBT does not apply to this feature. Every acceptance criterion describes a fixed
     { "id": 0, "tasks": ["1"] },
     { "id": 1, "tasks": ["2", "3"] },
     { "id": 2, "tasks": ["4"] },
-    { "id": 3, "tasks": ["5", "6", "7", "8"] },
-    { "id": 4, "tasks": ["9"] }
+    { "id": 3, "tasks": ["5", "6", "7", "8", "10"] },
+    { "id": 4, "tasks": ["9"] },
+    { "id": 5, "tasks": ["11"] }
   ]
 }
 ```

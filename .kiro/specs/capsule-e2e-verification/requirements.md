@@ -98,6 +98,56 @@ Capsule E2E Verification — автоматизированный набор п�
 4. WHEN the user later adds `mat-003` and re-runs the review, THE Verification Test SHALL confirm the intercepted `materialIds` array contains all three values: `"mat-001"`, `"mat-002"`, and `"mat-003"`.
 5. IF any of the assertions in criteria 1–4 fail, THEN THE E2E Suite SHALL include the actual intercepted request body in the test failure message.
 
+## Production-Grade Standard
+
+This section defines the bar that every delivered feature must meet. The E2E suite is the mechanical enforcer of this bar. A passing `npm run test:e2e` exit 0 is evidence that the standard is met, not merely that tests ran.
+
+### What "Production-Grade" Means in This Project
+
+A production-grade feature is one where:
+
+1. **The backend endpoint responds correctly without external credentials.** `POST /cases/review` runs in `runtime dev` mode. When AWS credentials are unavailable (the common local case), the handler MUST NOT crash or return 500. It MUST degrade gracefully: empty history (no DynamoDB), no retrieved docs (no OpenSearch), and return a valid `CaseSummary` with Fact X in `unconfirmed[]` and `requested[]`. An unhandled AWS SDK error that surfaces as 500 to the browser is a production defect.
+
+2. **Every UI element that the user can see matches the visual reference.** The `/console` page must visually match `public/website/index.html`: the accent color (#ffba66), background (#0a0c10), console panel perspective tilt, and button styles. A button with the wrong color or missing hover effect is a production defect.
+
+3. **Every page in the application is intentional.** No page shows "AI Chat Application" boilerplate or a list of API instructions. The `/` route must render a meaningful landing page — either the reference hero from `public/website/index.html` or a redirect to `/console`. A page that shows scaffolding copy is a production defect.
+
+4. **The end-to-end scenario completes without error.** A user can open `/console`, select two materials, type a message, click "Run review," and receive a `CaseSummary` rendered on screen — all without opening the browser console and all within the 15-second test timeout. A scenario that times out or shows an error panel is a production defect.
+
+### Requirement 7: Production-Grade Endpoint Behavior Under Local Conditions
+
+**User Story:** As an engineer, I want `POST /cases/review` to return a valid response locally without AWS credentials, so that the full scenario can be verified without deploying to AWS.
+
+#### Acceptance Criteria
+
+1. WHEN `runtime dev` is running without DynamoDB credentials, THE handler SHALL return HTTP 200 with a valid `CaseSummary` (history defaults to `[]`).
+2. WHEN `runtime dev` is running without OpenSearch credentials, THE handler SHALL return HTTP 200 with a valid `CaseSummary` (retrieved context defaults to `[]`, materials are sourced directly from the fixture registry).
+3. WHEN both DynamoDB and OpenSearch are unavailable, THE handler SHALL still produce a `CaseSummary` with Fact X in `unconfirmed[]` and `mat-003` in `requested[]` for a two-material request (`["mat-001","mat-002"]`).
+4. THE handler SHALL never return HTTP 500 due to a missing AWS credential when running in `runtime dev` mode against fixture materials.
+
+### Requirement 8: Production-Grade UI — Every Element Intentional
+
+**User Story:** As an engineer, I want every rendered element in the application to be intentional and production-ready, so that the application reflects the standard of the visual reference.
+
+#### Acceptance Criteria
+
+1. THE `/` route SHALL render a page that is intentional — either the hero landing from `public/website/index.html` (brand, headline, lede, CTA row) or a client-side redirect to `/console`. It SHALL NOT render scaffolding copy ("AI Chat Application", "API Endpoint", code examples, or build instructions).
+2. THE "Run review" button on `/console` SHALL render with background color `rgb(255, 186, 102)` (#ffba66) and foreground color `rgb(21, 17, 12)` (#15110c).
+3. THE console panel element SHALL have a CSS `transform` containing `perspective` on initial render (tilt effect active).
+4. THE `/console` page SHALL render without any uncaught JavaScript errors in the browser console.
+
+### Defect Registry
+
+All defects found by the E2E suite are tracked in the single bugfix spec `capsule-production-defects`. That spec is the living registry: when `npm run test:e2e` exits non-zero, the failing tests identify which defects need fixes. When it exits 0, all defects are resolved and the application is production-grade delivered.
+
+See: `.kiro/specs/capsule-production-defects/bugfix.md`
+
+| ID | Defect | Status |
+|----|--------|--------|
+| BUG-001 | `POST /cases/review` returns 500 without AWS credentials in dev mode | Open |
+| BUG-002 | "Run review" button renders with incorrect color (not #ffba66) | Open |
+| BUG-003 | `/` route renders scaffolding copy instead of intentional landing content | Open |
+
 ## Non-Functional Requirements
 
 ### NFR 1: Headless Execution
