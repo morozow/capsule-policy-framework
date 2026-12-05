@@ -2,7 +2,15 @@
   "pbtResults": {
     "3.3 Property-тест UI-P1 (выбор ↔ запрос)": {
       "status": "passed",
-      "lastRunTimestamp": 1796481503925
+      "lastRunTimestamp": 1796482459122
+    },
+    "3.4 Property-тест UI-P2 (provenance отображения)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796482931221
+    },
+    "3.5 Property-тест UI-P3 (unconfirmed ⇒ requested)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796483053232
     }
   },
   "executionHistory": {
@@ -72,6 +80,21 @@
         "executionId": "7d6594fc-858e-4db2-8a7b-2a0c9af7ce10",
         "chatSessionId": "sess_90fde14b-9e40-447c-a0b5-e1db371c5b23",
         "timestamp": 1796481450410
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796482086444
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796482096069
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796482565085
       }
     ],
     "2.4 Unit-тест паритета темы": [
@@ -89,6 +112,21 @@
         "executionId": "7d6594fc-858e-4db2-8a7b-2a0c9af7ce10",
         "chatSessionId": "sess_90fde14b-9e40-447c-a0b5-e1db371c5b23",
         "timestamp": 1796481452595
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796482086558
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796482098601
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796482567659
       }
     ],
     "3.1 Создать `src/lib/caseConsole.logic.ts`": [
@@ -140,6 +178,21 @@
         "executionId": "7d6594fc-858e-4db2-8a7b-2a0c9af7ce10",
         "chatSessionId": "sess_90fde14b-9e40-447c-a0b5-e1db371c5b23",
         "timestamp": 1796481454828
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796482086662
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796482101154
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796482570151
       }
     ],
     "3.4 Property-тест UI-P2 (provenance отображения)": [
@@ -147,6 +200,21 @@
         "executionId": "435ef183-26f4-4f1f-a9a1-07cb8a82c75a",
         "chatSessionId": "sess_7833fc8c-46fa-4343-a3f0-923aa018808b",
         "timestamp": 1796426826343
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796482086790
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796482581774
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796483006245
       }
     ],
     "3.5 Property-тест UI-P3 (unconfirmed ⇒ requested)": [
@@ -154,6 +222,21 @@
         "executionId": "435ef183-26f4-4f1f-a9a1-07cb8a82c75a",
         "chatSessionId": "sess_7833fc8c-46fa-4343-a3f0-923aa018808b",
         "timestamp": 1796426826368
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796482086933
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796483011483
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796483832169
       }
     ],
     "3.6 Property-тест P4 (state machine + валидация запуска)": [
@@ -161,6 +244,21 @@
         "executionId": "435ef183-26f4-4f1f-a9a1-07cb8a82c75a",
         "chatSessionId": "sess_7833fc8c-46fa-4343-a3f0-923aa018808b",
         "timestamp": 1796426826396
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796482088868
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796483837347
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796484284951
       }
     ],
     "3.7 Unit round-trip демо-сценария": [
@@ -168,6 +266,21 @@
         "executionId": "435ef183-26f4-4f1f-a9a1-07cb8a82c75a",
         "chatSessionId": "sess_7833fc8c-46fa-4343-a3f0-923aa018808b",
         "timestamp": 1796426826421
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796482089228
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796484595568
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796484656393
       }
     ],
     "4.1 Создать `src/pages/ConsolePage.tsx` (layout + state machine)": [
@@ -175,6 +288,21 @@
         "executionId": "435ef183-26f4-4f1f-a9a1-07cb8a82c75a",
         "chatSessionId": "sess_7833fc8c-46fa-4343-a3f0-923aa018808b",
         "timestamp": 1796426826449
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796482089483
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796482584210
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796483008876
       }
     ],
     "4.2 Создать `src/components/case/CaseReviewPanel.tsx`": [
@@ -192,6 +320,21 @@
         "executionId": "7d6594fc-858e-4db2-8a7b-2a0c9af7ce10",
         "chatSessionId": "sess_90fde14b-9e40-447c-a0b5-e1db371c5b23",
         "timestamp": 1796481457112
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796482089558
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796482103635
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796482572441
       }
     ],
     "4.3 Создать `src/components/case/SummaryPanel.tsx`": [
@@ -209,6 +352,21 @@
         "executionId": "7d6594fc-858e-4db2-8a7b-2a0c9af7ce10",
         "chatSessionId": "sess_90fde14b-9e40-447c-a0b5-e1db371c5b23",
         "timestamp": 1796481459253
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796482089714
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796482106283
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796482575046
       }
     ],
     "4.4 Создать `src/components/case/ConsoleFeed.tsx`": [
@@ -226,6 +384,21 @@
         "executionId": "7d6594fc-858e-4db2-8a7b-2a0c9af7ce10",
         "chatSessionId": "sess_90fde14b-9e40-447c-a0b5-e1db371c5b23",
         "timestamp": 1796481461328
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796482089824
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796482109578
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796482577465
       }
     ],
     "4.5 Собрать панели в ConsolePage (wiring)": [
@@ -233,6 +406,21 @@
         "executionId": "435ef183-26f4-4f1f-a9a1-07cb8a82c75a",
         "chatSessionId": "sess_7833fc8c-46fa-4343-a3f0-923aa018808b",
         "timestamp": 1796426826555
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796482089941
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796483013552
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796483834510
       }
     ],
     "5.1 Добавить роут `/console` в `src/routes.tsx`": [
@@ -240,6 +428,21 @@
         "executionId": "435ef183-26f4-4f1f-a9a1-07cb8a82c75a",
         "chatSessionId": "sess_7833fc8c-46fa-4343-a3f0-923aa018808b",
         "timestamp": 1796426826582
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796482090025
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796483839906
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796484287450
       }
     ],
     "5.2 Подключить ThemeProvider в `src/App.tsx`": [
@@ -247,6 +450,21 @@
         "executionId": "435ef183-26f4-4f1f-a9a1-07cb8a82c75a",
         "chatSessionId": "sess_7833fc8c-46fa-4343-a3f0-923aa018808b",
         "timestamp": 1796426826609
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796482090100
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796483842170
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796484590956
       }
     ],
     "6. Checkpoint — тесты логики и темы зелёные": [
@@ -254,6 +472,21 @@
         "executionId": "435ef183-26f4-4f1f-a9a1-07cb8a82c75a",
         "chatSessionId": "sess_7833fc8c-46fa-4343-a3f0-923aa018808b",
         "timestamp": 1796426826639
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796482090181
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796484658595
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796486605739
       }
     ],
     "7.1 Сценарий через UI": [
@@ -261,6 +494,16 @@
         "executionId": "435ef183-26f4-4f1f-a9a1-07cb8a82c75a",
         "chatSessionId": "sess_7833fc8c-46fa-4343-a3f0-923aa018808b",
         "timestamp": 1796426826666
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796482090350
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796486609941
       }
     ],
     "8. Сборка и инварианты бандла": [
@@ -268,6 +511,11 @@
         "executionId": "435ef183-26f4-4f1f-a9a1-07cb8a82c75a",
         "chatSessionId": "sess_7833fc8c-46fa-4343-a3f0-923aa018808b",
         "timestamp": 1796426826692
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796482090448
       }
     ],
     "9. (Вне 2-часового окна) Деплой": [
@@ -275,6 +523,39 @@
         "executionId": "435ef183-26f4-4f1f-a9a1-07cb8a82c75a",
         "chatSessionId": "sess_7833fc8c-46fa-4343-a3f0-923aa018808b",
         "timestamp": 1796426826718
+      },
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796482090601
+      }
+    ],
+    "2. Тема CapsuleTheme — перенос эталона public/website/index.html": [
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796482567704
+      }
+    ],
+    "4. Компоненты консоли": [
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796483834549
+      }
+    ],
+    "5. Интеграция в приложение": [
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796484591001
+      }
+    ],
+    "3. Чистая логика и api-клиент": [
+      {
+        "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
+        "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
+        "timestamp": 1796484656435
       }
     ]
   }

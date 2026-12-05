@@ -10,16 +10,16 @@
  *  - port the reference CSS rules (`public/website/index.html`) verbatim,
  *    reusing the constants exported by `capsule.theme.ts` and
  *    `themeParity.constants.ts` (no duplicated literals);
- *  - expose `useCapsuleReducedMotion`, an SSR-safe wrapper around MUI's
- *    `useReducedMotion` that only touches `window.matchMedia` inside
- *    React effects (never during the first render).
+ *  - expose `useCapsuleReducedMotion`, an SSR-safe wrapper around the native
+ *    `window.matchMedia` API that only reads the preference inside React
+ *    effects (never during the first render). Initial value is always `false`
+ *    to match server-rendered markup and avoid hydration mismatches.
  *
  * SSR invariant (design doc §Architecture): nothing at module top level or
  * in the first render path accesses `window`/`document`.
  */
 import { createElement, useEffect, useState } from 'react';
 import GlobalStyles from '@mui/material/GlobalStyles';
-import useReducedMotion from '@mui/material/useReducedMotion';
 import type { CSSObject } from '@mui/material/styles';
 
 import {
@@ -89,31 +89,33 @@ const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 // ---------------------------------------------------------------------------
 
 /**
- * SSR-safe reduced-motion state.
+ * SSR-safe reduced-motion hook.
  *
- * MUI's `useReducedMotion` returns `false` on the server and never touches
- * `window` during render; the `matchMedia` subscription below runs
- * exclusively inside `useEffect`, so the first (server) render is pure and
- * the client stays reactive to live preference changes.
+ * Initial state is `false` — this is what the server produces, and it is
+ * also what the client produces before any `useEffect` runs, ensuring
+ * hydration markup matches. The `matchMedia` subscription runs exclusively
+ * inside `useEffect`, so the first (server) render never touches `window`.
+ *
+ * The hook stays reactive: when the user changes the system preference at
+ * runtime the component re-renders with the new value.
  */
 export function useCapsuleReducedMotion(): boolean {
-    // MUI hook: safe on the server (returns false without touching window).
-    const muiReduced = useReducedMotion();
-    const [mediaReduced, setMediaReduced] = useState(false);
+    // Start with false: safe on the server, matches the initial client render.
+    const [reduced, setReduced] = useState(false);
 
     useEffect(() => {
         // Effects never run during SSR — window access is safe here only.
-        if (typeof window.matchMedia !== 'function') {
+        if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
             return;
         }
         const queryList = window.matchMedia(REDUCED_MOTION_QUERY);
-        setMediaReduced(queryList.matches);
+        setReduced(queryList.matches);
 
         const handleChange = (event: MediaQueryListEvent): void => {
-            setMediaReduced(event.matches);
+            setReduced(event.matches);
         };
 
-        // Modern browsers: addEventListener; older Safari: legacy listener.
+        // Modern browsers: addEventListener; older Safari: addListener.
         if (typeof queryList.addEventListener === 'function') {
             queryList.addEventListener('change', handleChange);
             return () => {
@@ -126,7 +128,7 @@ export function useCapsuleReducedMotion(): boolean {
         };
     }, []);
 
-    return muiReduced || mediaReduced;
+    return reduced;
 }
 
 // ---------------------------------------------------------------------------

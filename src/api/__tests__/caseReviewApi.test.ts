@@ -27,8 +27,8 @@ const validRequest: CaseReviewRequestDto = {
 
 type FetchStub = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 
-function stubFetch(stub: FetchStub): jest.SpyInstance {
-    return jest.spyOn(globalThis, 'fetch').mockImplementation(stub as never);
+function stubFetch(stub: FetchStub): ReturnType<typeof vi.spyOn> {
+    return vi.spyOn(globalThis, 'fetch').mockImplementation(stub as never);
 }
 
 function jsonResponse(status: number, body: unknown): Response {
@@ -39,8 +39,8 @@ function jsonResponse(status: number, body: unknown): Response {
 }
 
 afterEach(() => {
-    jest.restoreAllMocks();
-    jest.useRealTimers();
+    vi.restoreAllMocks();
+    vi.useRealTimers();
 });
 
 describe('postCaseReview', () => {

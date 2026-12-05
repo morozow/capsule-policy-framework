@@ -18,7 +18,7 @@
   - Критерий завершения: `yarn install` без ошибок; `yarn test --run` выполняется (0 тестов, exit 0); `@mui/material` в dependencies с версией ^7.3.0
   - _Requirements: 4.1, 7.1, 7.5_
 
-- [ ] 2. Тема CapsuleTheme — перенос эталона public/website/index.html
+- [x] 2. Тема CapsuleTheme — перенос эталона public/website/index.html
   - [x] 2.1 Создать `src/theme/capsule.theme.ts`
     - Единственный `createTheme` (dark) по design-доку: palette (bg/panel/line/ink/dim/accent/ok/warn/denied, фон radial #1a2130), typography (system-ui 16/1.55, h1 clamp(2.4rem,5.4vw,4.3rem) -.03em, mono-variant .84rem/1.75), shape.borderRadius 10, transitions (easing cubic-bezier(.22,.61,.36,1), 600ms), components-дефолты (MuiButton cta/ghost, MuiChip, MuiPaper console, MuiTextField mono, MuiCheckbox, MuiLinearProgress, MuiAlert) из таблицы design-дока
     - Экспортировать `CAPSULE_PALETTE`, `CAPSULE_EASING`, `CAPSULE_MOTION` (для паритет-теста)
@@ -30,18 +30,18 @@
     - Файлы: `src/theme/themeParity.constants.ts`
     - Критерий: константы — единственный источник для паритет-теста 2.4; каждая строка трассируема к правилу CSS эталона
     - _Requirements: 6.3, 4.1_
-  - [ ] 2.3 Создать `src/theme/capsule.effects.ts`
+  - [x] 2.3 Создать `src/theme/capsule.effects.ts`
     - `CapsuleGlobalEffects` (GlobalStyles из @mui/material): keyframes `capsule-ln` / `capsule-blink`; класс `capsule-console-tilt` (perspective(1200px) rotateY(-4deg) rotateX(1.5deg), hover none, transition .6s); approve-панель (dashed #ffba6655, bg #1a1509, mono .8rem, radius 12); фон body radial-gradient через CssBaseline sx; `@media (prefers-reduced-motion: reduce)` — отключение анимаций/переходов (grid и layout сохраняются)
     - Экспортировать `useCapsuleReducedMotion()` (обёртка над `useReducedMotion` MUI; matchMedia только в эффекте — SSR-инвариант)
     - Файлы: `src/theme/capsule.effects.ts`
     - Критерий: `tsc` проходит; GlobalStyles-инъекция не обращается к window в первом рендере
     - _Requirements: 4.4, 4.5, 7.3_
-  - [ ] 2.4 Unit-тест паритета темы
+  - [x] 2.4 Unit-тест паритета темы
     - `src/theme/__tests__/themeParity.test.ts`: сверка `capsuleTheme` (palette/typography/shape/transitions/components) с `themeParity.constants.ts`; сверка CSS-строк effects (grid 56px, tilt, keyframes) с эталонными значениями
     - Критерий: `yarn test --run src/theme` зелёный; расхождение константы валит тест
     - _Requirements: 4.1–4.5, 6.3_
 
-- [ ] 3. Чистая логика и api-клиент
+- [x] 3. Чистая логика и api-клиент
   - [x] 3.1 Создать `src/lib/caseConsole.logic.ts`
     - Enums (правило воркспейса — никаких строковых объединений): `WorkspaceState`, `ConsolePhase`, `FeedEventKind`, `LaunchBlockReason`; константы `DEMO_MATERIALS` (mat-001/002/003 с content, факт X — только mat-003; title/content — английские), `DEMO_CASE_ID`
     - Чистые функции по сигнатурам design-дока: `updateSelection`, `validateLaunch`, `buildReviewRequest` (materialIds sorted, точно UI-выбор), `applyRequestedMaterial`, `buildSummaryViewModel`, `buildFeedLines`, `reduceWorkspaceState` (+ тип `WorkspaceEvent`)
@@ -53,73 +53,73 @@
     - Файлы: `src/api/caseReviewApi.ts`
     - Критерий: `tsc` проходит; модуль не импортирует серверный код/@aws-sdk
     - _Requirements: 2.2, 3.4, 3.5, 7.4_
-  - [ ] 3.3 Property-тест UI-P1 (выбор ↔ запрос)
+  - [x] 3.3 Property-тест UI-P1 (выбор ↔ запрос)
     - `src/lib/__tests__/caseConsole.logic.property.test.ts`, fast-check ≥100 runs, тег `Feature: capsule-case-review-ui, Property 1`
     - **Property 1: Выбор ↔ запрос (UI-P1)**
     - **Validates: Requirements 2.1, 2.2, 2.4, 2.5, 5.1**
     - Генератор подмножеств DEMO_MATERIALS + произвольные id: (a) materialIds тела == UI-выбор (множественно, sorted); (b) toggle дважды = исходное множество; (c) applyRequestedMaterial монотонно расширяет
-  - [ ] 3.4 Property-тест UI-P2 (provenance отображения)
+  - [x] 3.4 Property-тест UI-P2 (provenance отображения)
     - Тот же файл (append), fast-check ≥100 runs, тег `Feature: capsule-case-review-ui, Property 2`
     - **Property 2: Provenance отображения (UI-P2)**
     - **Validates: Requirements 1.3, 2.3, 5.2**
     - Генератор случайных CaseSummary: каждый factBlock имеет непустой sourceId; sourceKnown ⇔ sourceId ∈ lastRequestMaterialIds
-  - [ ] 3.5 Property-тест UI-P3 (unconfirmed ⇒ requested)
+  - [x] 3.5 Property-тест UI-P3 (unconfirmed ⇒ requested)
     - Тот же файл (append), fast-check ≥100 runs, тег `Feature: capsule-case-review-ui, Property 3`
     - **Property 3: Unconfirmed ⇒ requested (UI-P3)**
     - **Validates: Requirements 1.3, 3.6, 5.3**
     - Каждый unconfirmed-блок с reason; при непустом requested связка requested-материала присоединена к unconfirmed-блоку
-  - [ ] 3.6 Property-тест P4 (state machine + валидация запуска)
+  - [x] 3.6 Property-тест P4 (state machine + валидация запуска)
     - Тот же файл (append), fast-check ≥100 runs, тег `Feature: capsule-case-review-ui, Property 4`
     - **Property 4: State machine и валидация**
     - **Validates: Requirements 2.6, 3.1–3.5**
     - Генератор последовательностей WorkspaceEvent: только допустимые переходы; whitespace-сообщение/пустой выбор ⇒ `validateLaunch` блокирует
-  - [ ] 3.7 Unit round-trip демо-сценария
+  - [x] 3.7 Unit round-trip демо-сценария
     - `src/lib/__tests__/caseConsole.logic.test.ts`: buildReviewRequest([mat-001, mat-002]) + buildSummaryViewModel(unconfirmed факт X) + applyRequestedMaterial(mat-003) ⇒ факт X подтверждён sourceId mat-003 (AC 5.4); buildFeedLines порядок этапов
     - Критерий: `yarn test --run src/lib` зелёный
     - _Requirements: 5.4, 3.7_
 
-- [ ] 4. Компоненты консоли
-  - [ ] 4.1 Создать `src/pages/ConsolePage.tsx` (layout + state machine)
+- [x] 4. Компоненты консоли
+  - [x] 4.1 Создать `src/pages/ConsolePage.tsx` (layout + state machine)
     - Sticky top-bar (brand-dot с glow, nav, runtime status «● runtime: healthy»), main-grid 1.05fr/1fr (gap clamp(24px,4vw,64px), width min(1180px,92vw), collapse <960px), footer эталона; hero-слева, Paper-консоль с tilt-классом справа
     - Владение состоянием: `workspaceState` (enum), `selectedMaterialIds: Set`, `message`, `summary`, `lastRequestMaterialIds`, `feedLines`, история `[...prev, {request, summary}]`; fetch только в обработчиках (запуск/retry/добавление); таймеры строк feed в useEffect с reduced-motion гвардом
     - Слоты под `CaseReviewPanel` / `ConsoleFeed` (панели из 4.2–4.4 подключает 4.5)
     - Файлы: `src/pages/ConsolePage.tsx`
     - Критерий: `tsc` проходит; в render нет window/Date.now/рандома
     - _Requirements: 1.1–1.5, 2.2, 3.2, 3.3, 3.7, 7.3_
-  - [ ] 4.2 Создать `src/components/case/CaseReviewPanel.tsx`
+  - [x] 4.2 Создать `src/components/case/CaseReviewPanel.tsx`
     - Селектор материалов (чипы mat-001/002/003 с selected-состоянием), multiline-TextField обращения (mono), кнопка запуска "Run review" (variant cta; disabled при running/пустом выборе), инлайн-подсказка LaunchBlockReason при невалидном запуске (запрос не отправляется); все UI-тексты — английские (словарь из эталона `public/website/index.html`: "Run review", "Add material", "Loading…", "Review complete", "Request failed")
     - Файлы: `src/components/case/CaseReviewPanel.tsx`
     - Критерий: `tsc`; клик по чипу → `updateSelection` (Req 2.1)
     - _Requirements: 1.1, 1.2, 2.1, 2.6, 3.1, 3.2_
-  - [ ] 4.3 Создать `src/components/case/SummaryPanel.tsx`
+  - [x] 4.3 Создать `src/components/case/SummaryPanel.tsx`
     - View-model из `buildSummaryViewModel`: факты + чип sourceId + expandable-контент из DEMO-констант; unconfirmed (warn-стиль + reason + связанный requested); requested-блоки с кнопкой "Add material" → `onAddMaterial(materialId)` (расширяет выбор + повторный разбор); UI-тексты — английские (заголовки секций "Facts" / "Unconfirmed" / "Requested materials", кнопка "Add material")
     - Файлы: `src/components/case/SummaryPanel.tsx`
     - Критерий: `tsc`; unconfirmed-факт всегда рендерится с возможным действием при непустом requested
     - _Requirements: 1.3, 2.3, 2.4, 2.5, 3.6, 5.2, 5.3_
-  - [ ] 4.4 Создать `src/components/case/ConsoleFeed.tsx`
+  - [x] 4.4 Создать `src/components/case/ConsoleFeed.tsx`
     - Live-feed mono: строки из `buildFeedLines`, анимация `capsule-ln` (таймер в useEffect, гвард reduced-motion), мигающий курсор на последней строке в running, approve-панель "⚠ action requires human approval" при unconfirmed>0, status-bar, LinearProgress в running, error-Alert с retry; feed-строки и статусы — английские, словарь из эталона (`context in`, `policy`, `agent`, `guard`, `human`, `● runtime: healthy`, "Loading…", "Review complete", "Request failed", "Approve")
     - Файлы: `src/components/case/ConsoleFeed.tsx`
     - Критерий: `tsc`; нет обращений к window в render
     - _Requirements: 1.4, 3.2, 3.5, 4.4_
-  - [ ] 4.5 Собрать панели в ConsolePage (wiring)
+  - [x] 4.5 Собрать панели в ConsolePage (wiring)
     - Подключить CaseReviewPanel (левая колонка), ConsoleFeed + SummaryPanel (правая консоль: feed над сводкой), обработчики onAddMaterial/onLaunch/onRetry через `postCaseReview` + `reduceWorkspaceState`; approve-действие из ConsoleFeed вызывает тот же onAddMaterial
     - Файлы: `src/pages/ConsolePage.tsx` (модификация)
     - Критерий: `tsc`; полный поток запуск → сводка → добавление → повторный разбор работает при ручном smoke (`yarn dev` — запускать вручную, не в agent-сессии)
     - _Requirements: 1.1–1.5, 2.1–2.5, 3.1–3.7, 5.4_
 
-- [ ] 5. Интеграция в приложение
-  - [ ] 5.1 Добавить роут `/console` в `src/routes.tsx`
+- [x] 5. Интеграция в приложение
+  - [x] 5.1 Добавить роут `/console` в `src/routes.tsx`
     - `{ path: '/console', id: 'console', Component: ConsolePage }` в children корневого роута; HomePage на `/` — заглушка со ссылкой на `/console`
     - Файлы: `src/routes.tsx` (модификация)
     - Критерий: `/console` рендерит консоль, `/` — заглушку
     - _Requirements: 1.1, 7.1_
-  - [ ] 5.2 Подключить ThemeProvider в `src/App.tsx`
+  - [x] 5.2 Подключить ThemeProvider в `src/App.tsx`
     - `<RuntimeAppServer><ThemeProvider theme={capsuleTheme}><CssBaseline /><CapsuleGlobalEffects /><RuntimeRouterProvider router={router} /></ThemeProvider></RuntimeAppServer>`; фон-градиент через CssBaseline sx
     - Файлы: `src/App.tsx` (модификация)
     - Критерий: `tsc`; SSR-рендер (первый рендер) не обращается к window; тема применяется ко всем роутам
     - _Requirements: 4.1, 4.4, 7.3_
 
-- [ ] 6. Checkpoint — тесты логики и темы зелёные
+- [x] 6. Checkpoint — тесты логики и темы зелёные
   - `yarn test --run` (unit + PBT + themeParity) зелёный; `tsc --noEmit` (или build-тайпчек) без ошибок; при вопросах — спросить пользователя
   - _Requirements: 5.1–5.4, 6.3_
 

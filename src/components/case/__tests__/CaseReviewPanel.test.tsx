@@ -13,7 +13,9 @@
  * **Feature: capsule-case-review-ui, task 4.2 — panel launch contract**
  */
 
-import { describe, expect, it, vi } from 'vitest';
+/// <reference types="@testing-library/jest-dom/vitest" />
+
+import { describe, expect, it, vi, type Mock } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import CaseReviewPanel, {
@@ -26,12 +28,12 @@ interface PanelHarness {
     /** Default props for a valid, launchable panel state. */
     baseProps: {
         selectedMaterialIds: ReadonlySet<string>;
-        onToggleMaterial: ReturnType<typeof vi.fn>;
+        onToggleMaterial: Mock<(materialId: string) => void>;
         message: string;
-        onMessageChange: ReturnType<typeof vi.fn>;
+        onMessageChange: Mock<(message: string) => void>;
         canLaunch: boolean;
         blockReason: LaunchBlockReason | null;
-        onLaunch: ReturnType<typeof vi.fn>;
+        onLaunch: Mock<() => void>;
         launchDisabled: boolean;
     };
 }
@@ -40,12 +42,12 @@ describe('CaseReviewPanel', () => {
     const harness: PanelHarness = {
         baseProps: {
             selectedMaterialIds: new Set(['mat-001']),
-            onToggleMaterial: vi.fn(),
+            onToggleMaterial: vi.fn<(materialId: string) => void>(),
             message: 'Establish the disputed amount.',
-            onMessageChange: vi.fn(),
+            onMessageChange: vi.fn<(message: string) => void>(),
             canLaunch: true,
             blockReason: null,
-            onLaunch: vi.fn(),
+            onLaunch: vi.fn<() => void>(),
             launchDisabled: false,
         },
     };

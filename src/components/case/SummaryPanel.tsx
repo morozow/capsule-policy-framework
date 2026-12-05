@@ -425,7 +425,12 @@ export default function SummaryPanel({
         );
     }
 
-    const viewModel: SummaryViewModel = summaryViewModel;
+    // isSummaryEmpty returns true for null, so this branch is only reached
+    // when summaryViewModel is a non-null, non-empty SummaryViewModel.
+    // TypeScript cannot narrow through the custom guard function, so we
+    // assert non-null here — the invariant is proven by the guard above.
+    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    const viewModel: SummaryViewModel = summaryViewModel!;
 
     return (
         <Stack spacing={2.5} divider={<Divider flexItem />}>
