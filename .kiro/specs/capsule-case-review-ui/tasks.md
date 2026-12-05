@@ -10,7 +10,7 @@
 
 ## Tasks
 
-- [ ] 1. Установить зависимости (runtime + тест-инфраструктура)
+- [x] 1. Установить зависимости (runtime + тест-инфраструктура)
   - `yarn add @mui/material@^7.3.0 @emotion/react@^11.14.0 @emotion/styled@^11.14.0` (точные версии из design, раздел «Зависимости»)
   - `yarn add -D vitest jsdom fast-check @testing-library/react @testing-library/jest-dom @testing-library/user-event` (в проекте нет ни одного тест-раннера; выбор vitest — единый runner для unit/PBT/RTL, меньше конфигурации чем jest)
   - Создать `vitest.config.ts`: `environment: 'jsdom'`, `globals: true`, `setupFiles` c `@testing-library/jest-dom`; добавить скрипт `"test": "vitest --run"` в `package.json`
@@ -19,13 +19,13 @@
   - _Requirements: 4.1, 7.1, 7.5_
 
 - [ ] 2. Тема CapsuleTheme — перенос эталона public/website/index.html
-  - [ ] 2.1 Создать `src/theme/capsule.theme.ts`
+  - [x] 2.1 Создать `src/theme/capsule.theme.ts`
     - Единственный `createTheme` (dark) по design-доку: palette (bg/panel/line/ink/dim/accent/ok/warn/denied, фон radial #1a2130), typography (system-ui 16/1.55, h1 clamp(2.4rem,5.4vw,4.3rem) -.03em, mono-variant .84rem/1.75), shape.borderRadius 10, transitions (easing cubic-bezier(.22,.61,.36,1), 600ms), components-дефолты (MuiButton cta/ghost, MuiChip, MuiPaper console, MuiTextField mono, MuiCheckbox, MuiLinearProgress, MuiAlert) из таблицы design-дока
     - Экспортировать `CAPSULE_PALETTE`, `CAPSULE_EASING`, `CAPSULE_MOTION` (для паритет-теста)
     - Файлы: `src/theme/capsule.theme.ts`
     - Критерий: `tsc` компилирует модуль; все значения пиксель-в-пиксель из `:root` эталона
     - _Requirements: 4.1, 4.2, 4.3, 4.6_
-  - [ ] 2.2 Создать `src/theme/themeParity.constants.ts`
+  - [x] 2.2 Создать `src/theme/themeParity.constants.ts`
     - Извлечь машинный чек-лист AC 6.3 из `public/website/index.html` как константы: цвета палитры, mono-stack, clamp h1, радиусы 10/12/16/6, easing, шаг grid 56px, blink 1s steps(2), ln-анимация .45s, approve-цвета, cta shadow `#ffba6633`
     - Файлы: `src/theme/themeParity.constants.ts`
     - Критерий: константы — единственный источник для паритет-теста 2.4; каждая строка трассируема к правилу CSS эталона
@@ -36,44 +36,44 @@
     - Файлы: `src/theme/capsule.effects.ts`
     - Критерий: `tsc` проходит; GlobalStyles-инъекция не обращается к window в первом рендере
     - _Requirements: 4.4, 4.5, 7.3_
-  - [ ]* 2.4 Unit-тест паритета темы
+  - [ ] 2.4 Unit-тест паритета темы
     - `src/theme/__tests__/themeParity.test.ts`: сверка `capsuleTheme` (palette/typography/shape/transitions/components) с `themeParity.constants.ts`; сверка CSS-строк effects (grid 56px, tilt, keyframes) с эталонными значениями
     - Критерий: `yarn test --run src/theme` зелёный; расхождение константы валит тест
     - _Requirements: 4.1–4.5, 6.3_
 
 - [ ] 3. Чистая логика и api-клиент
-  - [ ] 3.1 Создать `src/lib/caseConsole.logic.ts`
+  - [x] 3.1 Создать `src/lib/caseConsole.logic.ts`
     - Enums (правило воркспейса — никаких строковых объединений): `WorkspaceState`, `ConsolePhase`, `FeedEventKind`, `LaunchBlockReason`; константы `DEMO_MATERIALS` (mat-001/002/003 с content, факт X — только mat-003; title/content — английские), `DEMO_CASE_ID`
     - Чистые функции по сигнатурам design-дока: `updateSelection`, `validateLaunch`, `buildReviewRequest` (materialIds sorted, точно UI-выбор), `applyRequestedMaterial`, `buildSummaryViewModel`, `buildFeedLines`, `reduceWorkspaceState` (+ тип `WorkspaceEvent`)
     - Файлы: `src/lib/caseConsole.logic.ts`
     - Критерий: `tsc` проходит; ни одного обращения к DOM/React в модуле
     - _Requirements: 2.1, 2.2, 2.4, 2.6, 3.1–3.7, 5.1–5.3_
-  - [ ] 3.2 Создать `src/api/caseReviewApi.ts`
+  - [x] 3.2 Создать `src/api/caseReviewApi.ts`
     - DTO `CaseReviewRequestDto` / `CaseSummaryDto` / discriminated `CaseReviewResult` (ok | bad-request | failure — по enum-паттерну `kind`); `postCaseReview(request, signal?)`: fetch `'/cases/review'`, JSON-headers, `credentials: 'same-origin'`, AbortSignal-таймаут; 200 → ok (защитный JSON-parse, невалидный JSON ⇒ failure), 400 → bad-request (`{error}`), прочее/TypeError → failure
     - Файлы: `src/api/caseReviewApi.ts`
     - Критерий: `tsc` проходит; модуль не импортирует серверный код/@aws-sdk
     - _Requirements: 2.2, 3.4, 3.5, 7.4_
-  - [ ]* 3.3 Property-тест UI-P1 (выбор ↔ запрос)
+  - [ ] 3.3 Property-тест UI-P1 (выбор ↔ запрос)
     - `src/lib/__tests__/caseConsole.logic.property.test.ts`, fast-check ≥100 runs, тег `Feature: capsule-case-review-ui, Property 1`
     - **Property 1: Выбор ↔ запрос (UI-P1)**
     - **Validates: Requirements 2.1, 2.2, 2.4, 2.5, 5.1**
     - Генератор подмножеств DEMO_MATERIALS + произвольные id: (a) materialIds тела == UI-выбор (множественно, sorted); (b) toggle дважды = исходное множество; (c) applyRequestedMaterial монотонно расширяет
-  - [ ]* 3.4 Property-тест UI-P2 (provenance отображения)
+  - [ ] 3.4 Property-тест UI-P2 (provenance отображения)
     - Тот же файл (append), fast-check ≥100 runs, тег `Feature: capsule-case-review-ui, Property 2`
     - **Property 2: Provenance отображения (UI-P2)**
     - **Validates: Requirements 1.3, 2.3, 5.2**
     - Генератор случайных CaseSummary: каждый factBlock имеет непустой sourceId; sourceKnown ⇔ sourceId ∈ lastRequestMaterialIds
-  - [ ]* 3.5 Property-тест UI-P3 (unconfirmed ⇒ requested)
+  - [ ] 3.5 Property-тест UI-P3 (unconfirmed ⇒ requested)
     - Тот же файл (append), fast-check ≥100 runs, тег `Feature: capsule-case-review-ui, Property 3`
     - **Property 3: Unconfirmed ⇒ requested (UI-P3)**
     - **Validates: Requirements 1.3, 3.6, 5.3**
     - Каждый unconfirmed-блок с reason; при непустом requested связка requested-материала присоединена к unconfirmed-блоку
-  - [ ]* 3.6 Property-тест P4 (state machine + валидация запуска)
+  - [ ] 3.6 Property-тест P4 (state machine + валидация запуска)
     - Тот же файл (append), fast-check ≥100 runs, тег `Feature: capsule-case-review-ui, Property 4`
     - **Property 4: State machine и валидация**
     - **Validates: Requirements 2.6, 3.1–3.5**
     - Генератор последовательностей WorkspaceEvent: только допустимые переходы; whitespace-сообщение/пустой выбор ⇒ `validateLaunch` блокирует
-  - [ ]* 3.7 Unit round-trip демо-сценария
+  - [ ] 3.7 Unit round-trip демо-сценария
     - `src/lib/__tests__/caseConsole.logic.test.ts`: buildReviewRequest([mat-001, mat-002]) + buildSummaryViewModel(unconfirmed факт X) + applyRequestedMaterial(mat-003) ⇒ факт X подтверждён sourceId mat-003 (AC 5.4); buildFeedLines порядок этапов
     - Критерий: `yarn test --run src/lib` зелёный
     - _Requirements: 5.4, 3.7_
@@ -124,7 +124,7 @@
   - _Requirements: 5.1–5.4, 6.3_
 
 - [ ] 7. RTL-сценарий приёмки Req 6 (мок fetch)
-  - [ ]* 7.1 Сценарий через UI
+  - [ ] 7.1 Сценарий через UI
     - `src/pages/__tests__/ConsolePage.test.tsx` (мок глобального fetch, jsdom): выбор mat-001+mat-002 (без mat-003) → ввод обращения → запуск → assert POST-тело {caseId, message, materialIds:[mat-001,mat-002]} → сводка: факты с чипами двух материалов, факт X в unconfirmed с requested mat-003 (warn) → клик "Add material" → assert второго POST с materialIds:[mat-001,mat-002,mat-003] → факт X в facts с чипом mat-003 (AC 6.1, 6.2, 5.4); тестовые данные — английские
     - Состояния: idle (кнопка disabled без выбора), loading (LinearProgress, кнопка disabled), 400 → Alert с текстом {error}, 500/сеть → сообщение + retry
     - SSR-smoke: `renderToString(<ConsolePage …/>)` вне jsdom-окна не падает
@@ -136,7 +136,7 @@
   - Критерий: build успешен; размер <500KB gzip; grep-инвариант чист
   - _Requirements: 7.2, 7.3, 7.4_
 
-- [ ]* 9. (Вне 2-часового окна) Деплой
+- [ ] 9. (Вне 2-часового окна) Деплой
   - `yarn deploy:dev` после ручной проверки; API Gateway уже маршрутизирует SPA; при необходимости dev-прокси `/cases/review` → ai-сервис через существующий runtime-механизм
   - _Requirements: 7.1_
 
