@@ -504,6 +504,21 @@
         "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
         "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
         "timestamp": 1796486609941
+      },
+      {
+        "executionId": "b212d150-4302-4a8a-a1f1-b325976aaf71",
+        "chatSessionId": "sess_1688eb4f-8f9e-4569-9a7a-0aa913cb864b",
+        "timestamp": 1796491063511
+      },
+      {
+        "executionId": "b212d150-4302-4a8a-a1f1-b325976aaf71",
+        "chatSessionId": "sess_1688eb4f-8f9e-4569-9a7a-0aa913cb864b",
+        "timestamp": 1796491065773
+      },
+      {
+        "executionId": "b212d150-4302-4a8a-a1f1-b325976aaf71",
+        "chatSessionId": "sess_1688eb4f-8f9e-4569-9a7a-0aa913cb864b",
+        "timestamp": 1796491113317
       }
     ],
     "8. Сборка и инварианты бандла": [
@@ -516,6 +531,21 @@
         "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
         "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
         "timestamp": 1796482090448
+      },
+      {
+        "executionId": "b212d150-4302-4a8a-a1f1-b325976aaf71",
+        "chatSessionId": "sess_1688eb4f-8f9e-4569-9a7a-0aa913cb864b",
+        "timestamp": 1796491063564
+      },
+      {
+        "executionId": "b212d150-4302-4a8a-a1f1-b325976aaf71",
+        "chatSessionId": "sess_1688eb4f-8f9e-4569-9a7a-0aa913cb864b",
+        "timestamp": 1796491116001
+      },
+      {
+        "executionId": "b212d150-4302-4a8a-a1f1-b325976aaf71",
+        "chatSessionId": "sess_1688eb4f-8f9e-4569-9a7a-0aa913cb864b",
+        "timestamp": 1796491161610
       }
     ],
     "9. (Вне 2-часового окна) Деплой": [
@@ -528,6 +558,11 @@
         "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
         "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
         "timestamp": 1796482090601
+      },
+      {
+        "executionId": "b212d150-4302-4a8a-a1f1-b325976aaf71",
+        "chatSessionId": "sess_1688eb4f-8f9e-4569-9a7a-0aa913cb864b",
+        "timestamp": 1796491063589
       }
     ],
     "2. Тема CapsuleTheme — перенос эталона public/website/index.html": [
@@ -556,6 +591,13 @@
         "executionId": "d223b472-917d-412f-bfab-bef45f7f1db6",
         "chatSessionId": "sess_89001cd3-2472-41b3-b30f-7e0e5df9dee9",
         "timestamp": 1796484656435
+      }
+    ],
+    "7. RTL-сценарий приёмки Req 6 (мок fetch)": [
+      {
+        "executionId": "b212d150-4302-4a8a-a1f1-b325976aaf71",
+        "chatSessionId": "sess_1688eb4f-8f9e-4569-9a7a-0aa913cb864b",
+        "timestamp": 1796491113364
       }
     ]
   }

@@ -123,20 +123,20 @@
   - `yarn test --run` (unit + PBT + themeParity) зелёный; `tsc --noEmit` (или build-тайпчек) без ошибок; при вопросах — спросить пользователя
   - _Requirements: 5.1–5.4, 6.3_
 
-- [ ] 7. RTL-сценарий приёмки Req 6 (мок fetch)
-  - [ ] 7.1 Сценарий через UI
+- [x] 7. RTL-сценарий приёмки Req 6 (мок fetch)
+  - [x] 7.1 Сценарий через UI
     - `src/pages/__tests__/ConsolePage.test.tsx` (мок глобального fetch, jsdom): выбор mat-001+mat-002 (без mat-003) → ввод обращения → запуск → assert POST-тело {caseId, message, materialIds:[mat-001,mat-002]} → сводка: факты с чипами двух материалов, факт X в unconfirmed с requested mat-003 (warn) → клик "Add material" → assert второго POST с materialIds:[mat-001,mat-002,mat-003] → факт X в facts с чипом mat-003 (AC 6.1, 6.2, 5.4); тестовые данные — английские
     - Состояния: idle (кнопка disabled без выбора), loading (LinearProgress, кнопка disabled), 400 → Alert с текстом {error}, 500/сеть → сообщение + retry
     - SSR-smoke: `renderToString(<ConsolePage …/>)` вне jsdom-окна не падает
     - Критерий: `yarn test --run` зелёный, все assert'ы сценария проходят
     - _Requirements: 6.1, 6.2, 2.2, 3.1–3.5, 5.4, 7.3_
 
-- [ ] 8. Сборка и инварианты бандла
+- [x] 8. Сборка и инварианты бандла
   - `yarn build`; проверить размер браузерного бандла <500KB gzip (артефакт build-вывода); grep-инвариант: в `src/api`, `src/pages`, `src/components`, `src/lib`, `src/theme` нет импортов `@aws-sdk/*` и `src/services/*`; SSR: первый рендер без window (код-ревью + SSR-smoke из 7.1)
   - Критерий: build успешен; размер <500KB gzip; grep-инвариант чист
   - _Requirements: 7.2, 7.3, 7.4_
 
-- [ ] 9. (Вне 2-часового окна) Деплой
+- [~] 9. (Вне 2-часового окна) Деплой
   - `yarn deploy:dev` после ручной проверки; API Gateway уже маршрутизирует SPA; при необходимости dev-прокси `/cases/review` → ai-сервис через существующий runtime-механизм
   - _Requirements: 7.1_
 
