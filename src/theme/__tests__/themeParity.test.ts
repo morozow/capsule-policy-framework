@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * Theme parity unit test (Task 2.4, capsule-case-review-ui spec).
  *

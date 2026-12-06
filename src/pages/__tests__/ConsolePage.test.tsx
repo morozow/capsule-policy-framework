@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * ConsolePage RTL acceptance tests — Task 7.1
  *

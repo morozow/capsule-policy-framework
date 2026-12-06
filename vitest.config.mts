@@ -3,28 +3,32 @@ import { defineConfig } from "vitest/config";
 /**
  * Vitest configuration for the capsule-policy-framework workspace.
  *
- * - jsdom environment: supports React component tests (RTL) and the
- *   existing property tests for handlers.
- * - globals: true: allows describe/it/expect usage without per-file imports.
- * - Setup file registers @testing-library/jest-dom matchers.
- * - coverage: v8 provider writes lcov + json reports to coverage/.
- * - pool: forks — each test file runs in a child process instead of a
- *   worker thread. Required because jsdom bundles undici, which crashes
- *   during worker-thread initialization on Node >= 22 (zstd decompressor
- *   not available in that context). forks pool avoids the crash entirely.
+ * Environment strategy:
+ * - Global environment is "node" to avoid loading jsdom everywhere.
+ * - Test files that need DOM APIs declare it inline:
+ *   // @vitest-environment jsdom
+ * - This prevents jsdom/undici from being loaded in worker threads,
+ *   which crashes on Node >= 22 (zstd decompressor unavailable).
+ *
+ * Pool strategy:
+ * - forks pool: each test file runs in a separate child process.
+ *   Required for files using @vitest-environment jsdom because the
+ *   jsdom+undici combination cannot be loaded in worker threads on
+ *   Node 22. On Node 20 CI runners, forks pool works correctly.
+ *
+ * Coverage:
+ * - v8 provider. Reports: text summary, lcov (for Codecov), json.
  */
 export default defineConfig({
   test: {
-    environment: "jsdom",
+    environment: "node",
     globals: true,
     pool: "forks",
-    // Allows `yarn test` to exit 0 before the first UI-spec test files land.
     passWithNoTests: true,
     setupFiles: ["src/test/setup.ts"],
-    // `src/handlers/__tests__` contains Jest-based property tests from the
-    // `capsule-bounded-case-review` spec (they import `@jest/globals`,
-    // which only resolves inside Jest). Vitest owns the new UI-spec tests.
     include: ["src/**/*.{test,spec}.{ts,tsx}"],
+    // src/handlers/__tests__ contains Jest-based property tests that
+    // import @jest/globals — excluded from Vitest, run via jest instead.
     exclude: ["node_modules/**", "src/handlers/__tests__/**"],
     coverage: {
       provider: "v8",
