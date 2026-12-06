@@ -19,7 +19,7 @@ concurrency:
   cancel-in-progress: false # A deployment must never be interrupted mid-flight.
 
 env:
-  NODE_VERSION: "20.x"
+  NODE_VERSION: "22.x"
   CACHE_DEPENDENCY_PATH: "yarn.lock"
   # AWS region. Can be overridden via repository Variables.
   AWS_REGION: ${{ vars.AWS_REGION || 'us-east-1' }}

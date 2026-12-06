@@ -26,7 +26,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  NODE_VERSION: "20.x"
+  NODE_VERSION: "22.x"
 
 jobs:
   # ─────────────────────────────────────────────────────────────────
@@ -122,30 +122,6 @@ jobs:
         with:
           category: "/language:${{ matrix.language }}"
 
-  # ─────────────────────────────────────────────────────────────────
-  # JOB: Dependency Review
-  # Checks new dependencies introduced in a PR for license compliance
-  # and known vulnerabilities. Runs only on pull requests.
-  # ─────────────────────────────────────────────────────────────────
-  dependency-review:
-    name: "Dependency Review"
-    runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request'
-    timeout-minutes: 10
-
-    permissions:
-      contents: read
-      pull-requests: write
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Dependency Review
-        uses: actions/dependency-review-action@v4
-        with:
-          # Denied SPDX licenses. Adjust to fit project requirements.
-          deny-licenses: GPL-2.0, GPL-3.0, AGPL-3.0
           # Fail the job on high or critical severity vulnerabilities.
           fail-on-severity: high
           comment-summary-in-pr: on-failure

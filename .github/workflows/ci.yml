@@ -19,7 +19,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  NODE_VERSION: "20.x"
+  NODE_VERSION: "22.x"
   # Points to yarn.lock — the active lock file for this project.
   CACHE_DEPENDENCY_PATH: "yarn.lock"
 
@@ -116,10 +116,6 @@ jobs:
         env:
           CI: true
           VITE_CONFIG_NATIVE_IGNORE_WARNING: true
-
-      - name: Show test output on failure
-        if: failure()
-        run: npm run test:coverage 2>&1 || true
 
       - name: Upload coverage report as artifact
         uses: actions/upload-artifact@v4
