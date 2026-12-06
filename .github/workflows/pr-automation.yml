@@ -30,7 +30,7 @@ jobs:
 
     steps:
       - name: Validate PR title format
-        uses: amannn/action-semantic-pull-request@v5
+        uses: amannn/action-semantic-pull-request@v6
         id: validate-title
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
