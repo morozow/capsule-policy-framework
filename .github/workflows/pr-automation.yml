@@ -17,12 +17,8 @@ jobs:
   # ─────────────────────────────────────────────────────────────────
   # JOB: Conventional Commit Title Check
   # Validates the PR title against the Conventional Commits standard.
-  #
-  # Design: amannn/action-semantic-pull-request reads the title from
-  # the GitHub event payload directly — no checkout required.
-  # wip is intentionally omitted: it sets the check to "pending" state
-  # which causes the job to report failure even when validation passes,
-  # unless the PR title contains "[WIP]". This is not needed here.
+  # amannn/action-semantic-pull-request reads the title from the event
+  # payload directly — no checkout required.
   # ─────────────────────────────────────────────────────────────────
   check-pr-title:
     name: "Check PR Title (Conventional Commits)"
@@ -93,40 +89,8 @@ jobs:
           delete: true
 
   # ─────────────────────────────────────────────────────────────────
-  # JOB: Auto Labeling
-  # Applies labels to the PR based on which files changed.
-  #
-  # Design: actions/labeler@v5 requires labeler.yml on the runner
-  # filesystem. The fix is a full checkout (not sparse) using the
-  # merge commit that GitHub creates for pull_request events — this
-  # guarantees .github/labeler.yml is present regardless of branch
-  # history. depth=1 keeps the clone minimal.
-  # ─────────────────────────────────────────────────────────────────
-  auto-label:
-    name: "Auto Label PR"
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-
-    permissions:
-      contents: read
-      pull-requests: write
-      issues: write # Required to create labels that don't yet exist in the repository.
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Apply labels based on changed files
-        uses: actions/labeler@v5
-        with:
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
-          configuration-path: .github/labeler.yml
-          sync-labels: true
-
-  # ─────────────────────────────────────────────────────────────────
   # JOB: PR Status Comment
   # Posts a sticky status comment after every push to the PR branch.
-  # Uses actions/github-script (REST API only — no checkout needed).
   # ─────────────────────────────────────────────────────────────────
   pr-status-comment:
     name: "PR Status Comment"
