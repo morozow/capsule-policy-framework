@@ -1,3 +1,68 @@
+# Runtime Web build outputs
+out/
+dist/
+build/
+.logs/
+.serverless/
+
+# AWS CDK
+cdk.out/
+cdk.context.json
+
+# Environment variables
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Testing
+coverage/
+.nyc_output/
+
+# Production
+/build
+
+# Misc
+.DS_Store
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# TypeScript
+*.tsbuildinfo
+.tsbuildinfo
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+Thumbs.db
+.Spotlight-V100
+.Trashes
+
+# Temporary files
+.tmp/
+tmp/
+temp/
+
+# Cache
+.cache/
+.parcel-cache/
+.eslintcache
+.stylelintcache
+
 # Ignore build files
 *.o
 *.exe
@@ -7,5 +72,6 @@
 # CMake build directories
 cmake-build-debug/
 
-# IDE directories and files
-.idea/
+# E2E output
+out/e2e-results/
+playwright-report/

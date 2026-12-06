@@ -1,0 +1,89 @@
+version: 2
+
+updates:
+  # ─────────────────────────────────────────────────────────────────
+  # npm dependencies: weekly updates every Monday.
+  # ─────────────────────────────────────────────────────────────────
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Europe/Moscow"
+
+    # Maximum number of open Dependabot PRs at any given time.
+    open-pull-requests-limit: 10
+
+    # Automatically apply labels to Dependabot PRs.
+    labels:
+      - "dependencies"
+      - "automated"
+
+    # Group patch and minor updates into a single PR to reduce noise.
+    groups:
+      production-dependencies:
+        dependency-type: "production"
+        update-types:
+          - "minor"
+          - "patch"
+      development-dependencies:
+        dependency-type: "development"
+        update-types:
+          - "minor"
+          - "patch"
+
+    # Ignore major updates for heavyweight packages — review manually.
+    ignore:
+      - dependency-name: "react"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-dom"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "webpack"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "next"
+        update-types: ["version-update:semver-major"]
+
+    # Commit messages follow the Conventional Commits format.
+    commit-message:
+      prefix: "chore(deps)"
+      prefix-development: "chore(deps-dev)"
+      include: "scope"
+
+    reviewers:
+      - ${{ vars.DEPENDABOT_REVIEWER || 'your-github-username' }}
+
+    assignees:
+      - ${{ vars.DEPENDABOT_ASSIGNEE || 'your-github-username' }}
+
+  # ─────────────────────────────────────────────────────────────────
+  # GitHub Actions: weekly updates for action versions.
+  # ─────────────────────────────────────────────────────────────────
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Europe/Moscow"
+
+    open-pull-requests-limit: 5
+
+    labels:
+      - "area: infrastructure"
+      - "dependencies"
+      - "automated"
+
+    commit-message:
+      prefix: "ci(deps)"
+      include: "scope"
+
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"

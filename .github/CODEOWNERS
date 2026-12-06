@@ -1,0 +1,28 @@
+# CODEOWNERS — automatically assigns reviewers to pull requests.
+# Format: <pattern> <@owner-or-team>
+# Docs: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# Default owner for everything not covered by a more specific rule below.
+*                           @stdiobus/core
+
+# CI/CD and infrastructure — owned by the DevOps team.
+.github/                    @stdiobus/core
+Dockerfile                  @stdiobus/core
+docker-compose*.yml         @stdiobus/core
+infra/                      @stdiobus/core
+
+# Frontend — owned by the Frontend team.
+src/components/             @stdiobus/core
+src/pages/                  @stdiobus/core
+src/app/                    @stdiobus/core
+
+# API and business logic — owned by the Backend team.
+src/api/                    @stdiobus/core
+src/services/               @stdiobus/core
+
+# TypeScript configuration — requires a Lead Engineer review.
+tsconfig*.json              @stdiobus/core
+
+# Dependency manifests — requires an explicit tech lead review.
+package.json                @stdiobus/core
+package-lock.json           @stdiobus/core

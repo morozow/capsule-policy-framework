@@ -1,0 +1,79 @@
+# Auto-labeling rules for actions/labeler@v5.
+# Format: <label-name>: <glob-patterns>
+# Create the labels in the repository: Settings → Labels.
+
+"area: frontend":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/components/**"
+          - "src/pages/**"
+          - "src/app/**"
+          - "**/*.css"
+          - "**/*.scss"
+          - "**/*.module.css"
+          - "public/**"
+
+"area: backend":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/api/**"
+          - "src/server/**"
+          - "src/services/**"
+          - "src/middleware/**"
+
+"area: infrastructure":
+  - changed-files:
+      - any-glob-to-any-file:
+          - ".github/**"
+          - "Dockerfile"
+          - "docker-compose*.yml"
+          - "infra/**"
+          - "terraform/**"
+          - ".env.example"
+
+"area: config":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "tsconfig*.json"
+          - "eslint.config.*"
+          - ".eslintrc*"
+          - ".prettierrc*"
+          - "vite.config.*"
+          - "webpack.config.*"
+          - "jest.config.*"
+          - "vitest.config.*"
+          - "next.config.*"
+
+"area: tests":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "**/*.test.ts"
+          - "**/*.test.tsx"
+          - "**/*.spec.ts"
+          - "**/*.spec.tsx"
+          - "**/__tests__/**"
+          - "e2e/**"
+
+"area: docs":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "**/*.md"
+          - "**/*.mdx"
+          - "docs/**"
+
+"dependencies":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "package.json"
+          - "package-lock.json"
+          - "yarn.lock"
+          - "pnpm-lock.yaml"
+          - "bun.lockb"
+
+"size: small":
+  - changed-files:
+      - all-globs-to-all-files:
+          - "!**/*.md"
+
+"type: breaking change":
+  - head-branch: ["release/**", "breaking/**"]

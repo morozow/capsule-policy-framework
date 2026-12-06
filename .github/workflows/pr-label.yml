@@ -1,0 +1,47 @@
+name: PR Label
+
+# pull_request_target runs in the context of the base branch and receives
+# a write-capable GITHUB_TOKEN regardless of the repository's default
+# workflow permission setting. This is required by actions/labeler because
+# it calls the GitHub Issues API to set labels (PUT /repos/.../labels).
+#
+# Security: this workflow does NOT checkout PR code and does NOT execute
+# any untrusted input. It only reads .github/labeler.yml from the base
+# branch and calls the GitHub API. This matches the documented safe usage
+# of pull_request_target for labeling workflows.
+on:
+  pull_request_target:
+    types:
+      - opened
+      - synchronize
+      - reopened
+
+concurrency:
+  group: pr-label-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  auto-label:
+    name: "Auto Label PR"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+
+    steps:
+      # Checkout the base branch to make .github/labeler.yml available on
+      # the runner filesystem. This explicitly does NOT checkout PR head code.
+      - name: Checkout base branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.ref }}
+
+      - name: Apply labels based on changed files
+        uses: actions/labeler@v5
+        with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+          configuration-path: .github/labeler.yml
+          sync-labels: true

@@ -1,0 +1,182 @@
+name: Security & Audit
+
+on:
+  # Every Monday at 09:00 UTC.
+  schedule:
+    - cron: "0 9 * * 1"
+
+  # Triggered when dependency manifests change.
+  push:
+    paths:
+      - "package.json"
+      - "package-lock.json"
+      - "yarn.lock"
+
+  pull_request:
+    paths:
+      - "package.json"
+      - "package-lock.json"
+      - "yarn.lock"
+
+  # Manual trigger for unscheduled audits.
+  workflow_dispatch:
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "22.x"
+
+jobs:
+  # ─────────────────────────────────────────────────────────────────
+  # JOB: npm audit
+  # Scans all installed dependencies for known CVEs.
+  # --audit-level=high: exits non-zero for high and critical findings.
+  # The full JSON report is always uploaded as an artifact for review.
+  # ─────────────────────────────────────────────────────────────────
+  npm-audit:
+    name: "npm audit"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci --prefer-offline
+
+      - name: Run npm audit (high and critical)
+        run: npm audit --audit-level=high
+
+      - name: Run npm audit — full JSON report
+        if: always()
+        run: npm audit --json > npm-audit-report.json || true
+
+      - name: Upload audit report as artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-audit-report
+          path: npm-audit-report.json
+          retention-days: 30
+
+  # ─────────────────────────────────────────────────────────────────
+  # JOB: CodeQL Analysis
+  # Static application security testing (SAST) via GitHub CodeQL.
+  # Uses the javascript-typescript language pack which covers both
+  # .js/.ts and .jsx/.tsx files in the src/ directory.
+  # ─────────────────────────────────────────────────────────────────
+  codeql:
+    name: "CodeQL Analysis"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    permissions:
+      actions: read
+      contents: read
+      security-events: write # Required to publish results to the Security tab.
+
+    strategy:
+      fail-fast: false
+      matrix:
+        language: ["javascript-typescript"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+          # Extended query suites for deeper security analysis.
+          queries: security-extended,security-and-quality
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci --prefer-offline
+
+      - name: Build project for CodeQL
+        # script: "runtime build" — output lands in out/dist/
+        # continue-on-error: build failure is non-fatal for static analysis.
+        run: npm run build
+        continue-on-error: true
+        env:
+          NODE_ENV: production
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:${{ matrix.language }}"
+
+          # Fail the job on high or critical severity vulnerabilities.
+          fail-on-severity: high
+          comment-summary-in-pr: on-failure
+
+  # ─────────────────────────────────────────────────────────────────
+  # JOB: Security Summary
+  # Runs only on the scheduled trigger. Opens a tracking issue if
+  # any audit or analysis job failed, deduplicating by title so only
+  # one open issue per weekly run exists at a time.
+  # ─────────────────────────────────────────────────────────────────
+  security-summary:
+    name: "Security Summary"
+    runs-on: ubuntu-latest
+    needs: [npm-audit, codeql]
+    if: always() && github.event_name == 'schedule'
+    timeout-minutes: 5
+
+    permissions:
+      issues: write
+
+    steps:
+      - name: Create security summary issue on failure
+        if: needs.npm-audit.result == 'failure' || needs.codeql.result == 'failure'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const title = `🔐 Weekly Security Audit Failed — ${new Date().toISOString().split('T')[0]}`;
+            const body = [
+              '## Weekly Security Audit Results',
+              '',
+              `| Check | Result |`,
+              `|-------|--------|`,
+              `| npm audit | ${{ needs.npm-audit.result }} |`,
+              `| CodeQL | ${{ needs.codeql.result }} |`,
+              '',
+              `**Run:** [View details](${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId})`,
+              '',
+              'Please review and address the findings.'
+            ].join('\n');
+
+            // Open an issue only if no other open issue with the same title exists.
+            const existing = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              labels: 'security'
+            });
+
+            const alreadyOpen = existing.data.some(i => i.title.startsWith('🔐 Weekly Security Audit Failed'));
+            if (!alreadyOpen) {
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title,
+                body,
+                labels: ['security', 'automated']
+              });
+            }
