@@ -2,7 +2,7 @@
     "name": "capsule-policy-framework",
     "version": "0.1.0",
     "private": true,
-    "description": "AI chat microservice powered by Runtime Web with AWS Bedrock, DynamoDB, and OpenSearch",
+    "description": "Policy-Bounded AI Work Capsule",
     "scripts": {
         "dev": "runtime dev",
         "build": "runtime build",

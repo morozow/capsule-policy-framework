@@ -17,7 +17,7 @@ import runtimeConfig from 'runtime.config';
 import App from './App';
 import { routes } from './routes';
 
-// Initialize Runtime Web application with AI chat microservice support
+// Initialize Runtime Web application with Policy-Bounded AI Work Capsule microservice support
 runtime({
   app: ({ router }) => <App router={router} />,
   router: runtimeRouter({
@@ -46,7 +46,7 @@ runtime({
   // Each key is a domain name, value contains ties and lambdas
   register: {
     // ================================================================
-    // AI Chat Microservice
+    // Policy-Bounded AI Work Capsule
     // ================================================================
     // The chat microservice handles AI-powered conversations using:
     // - AWS Bedrock for AI model invocation

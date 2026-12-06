@@ -8,7 +8,7 @@
 /**
  * Chat Types
  *
- * Type definitions for the AI chat microservice.
+ * Type definitions for the Policy-Bounded AI Work Capsule microservice.
  * These types define the data structures used for chat requests,
  * responses, conversation history, and session management.
  */
