@@ -47,48 +47,46 @@ import { DEMO_MATERIALS } from '../fixtures/demo-materials';
  * ```
  */
 export class MaterialRegistry {
-    /**
-     * Internal lookup table: materialId → MaterialRecord.
-     * Built once at construction; never modified afterward.
-     */
-    private readonly index: Map<string, MaterialRecord>;
+  /**
+   * Internal lookup table: materialId → MaterialRecord.
+   * Built once at construction; never modified afterward.
+   */
+  private readonly index: Map<string, MaterialRecord>;
 
-    /**
-     * Constructs the registry from an explicit material list.
-     * Defaults to the three-document demo set when no argument is provided.
-     *
-     * @param materials - Array of MaterialRecord entries to register.
-     *   Defaults to `DEMO_MATERIALS` (mat-001, mat-002, mat-003).
-     */
-    constructor(materials: MaterialRecord[] = DEMO_MATERIALS) {
-        this.index = new Map(
-            materials.map((material) => [material.materialId, material]),
-        );
-    }
+  /**
+   * Constructs the registry from an explicit material list.
+   * Defaults to the three-document demo set when no argument is provided.
+   *
+   * @param materials - Array of MaterialRecord entries to register.
+   *   Defaults to `DEMO_MATERIALS` (mat-001, mat-002, mat-003).
+   */
+  constructor(materials: MaterialRecord[] = DEMO_MATERIALS) {
+    this.index = new Map(materials.map((material) => [material.materialId, material]));
+  }
 
-    /**
-     * Returns `true` if a material with the given id exists in the registry.
-     *
-     * @param id - The materialId to look up (e.g. 'mat-003').
-     */
-    has(id: string): boolean {
-        return this.index.has(id);
-    }
+  /**
+   * Returns `true` if a material with the given id exists in the registry.
+   *
+   * @param id - The materialId to look up (e.g. 'mat-003').
+   */
+  has(id: string): boolean {
+    return this.index.has(id);
+  }
 
-    /**
-     * Returns the MaterialRecord for the given id, or `undefined` if not found.
-     *
-     * @param id - The materialId to retrieve.
-     */
-    get(id: string): MaterialRecord | undefined {
-        return this.index.get(id);
-    }
+  /**
+   * Returns the MaterialRecord for the given id, or `undefined` if not found.
+   *
+   * @param id - The materialId to retrieve.
+   */
+  get(id: string): MaterialRecord | undefined {
+    return this.index.get(id);
+  }
 
-    /**
-     * Returns all registered materials in insertion order.
-     * The returned array is a snapshot — mutations to it do not affect the registry.
-     */
-    list(): MaterialRecord[] {
-        return Array.from(this.index.values());
-    }
+  /**
+   * Returns all registered materials in insertion order.
+   * The returned array is a snapshot — mutations to it do not affect the registry.
+   */
+  list(): MaterialRecord[] {
+    return Array.from(this.index.values());
+  }
 }

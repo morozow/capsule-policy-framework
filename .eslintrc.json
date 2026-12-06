@@ -26,7 +26,12 @@
     "plugin:react-hooks/recommended"
   ],
   "rules": {
-    "@typescript-eslint/no-unused-vars": ["error", { "argsIgnorePattern": "^_" }],
+    "@typescript-eslint/no-unused-vars": [
+      "error",
+      {
+        "argsIgnorePattern": "^_"
+      }
+    ],
     "@typescript-eslint/no-explicit-any": "warn",
     "react/react-in-jsx-scope": "off",
     "react/prop-types": "off"
@@ -37,6 +42,7 @@
     "dist/",
     "cdk.out/",
     "coverage/",
+    "src/handlers/__tests__/",
     "*.js",
     "*.mjs"
   ]

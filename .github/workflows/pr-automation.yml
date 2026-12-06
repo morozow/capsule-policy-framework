@@ -99,8 +99,17 @@ jobs:
   # ─────────────────────────────────────────────────────────────────
   # JOB: Auto Labeling
   # Applies labels based on changed files using .github/labeler.yml.
-  # Uses actions/labeler which reads the diff via the GitHub API —
-  # no checkout or install required.
+  #
+  # Design: actions/labeler reads configuration from the runner filesystem.
+  # Without checkout the runner directory is empty, so the action falls back
+  # to fetching the file via the GitHub API — which is slow and unreliable.
+  # The fix: checkout the base branch (sparse, no LFS, depth=1) so that
+  # .github/labeler.yml is present on disk before labeler runs.
+  #
+  # Trigger: pull_request_target runs off the base branch, which gives the
+  # GITHUB_TOKEN write access even for PRs from forks. The checkout here
+  # explicitly pins to the base branch ref — it never checks out PR code,
+  # so there is no risk of running untrusted code with elevated permissions.
   # ─────────────────────────────────────────────────────────────────
   auto-label:
     name: "Auto Label PR"
@@ -112,6 +121,17 @@ jobs:
       pull-requests: write
 
     steps:
+      # Checkout the base branch only to make .github/labeler.yml available
+      # on the runner filesystem. sparse-checkout limits the clone to exactly
+      # the one file needed — no source code is fetched.
+      - name: Checkout base branch (sparse — config file only)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.base_ref }}
+          sparse-checkout: |
+            .github/labeler.yml
+          sparse-checkout-cone-mode: false
+
       - name: Apply labels based on changed files
         uses: actions/labeler@v5
         with:

@@ -17,18 +17,18 @@ import type { RelevantDocument } from './chat.types';
  * Identified by materialId; content is the boundary-enforced source of truth.
  */
 export interface MaterialRecord {
-    /** Unique identifier (e.g. 'mat-001') */
+  /** Unique identifier (e.g. 'mat-001') */
+  materialId: string;
+  /** Human-readable document title */
+  title: string;
+  /** Full document content accessible to the boundary module */
+  content: string;
+  /** Metadata used for OpenSearch term-filter and provenance tracking */
+  metadata: {
     materialId: string;
-    /** Human-readable document title */
-    title: string;
-    /** Full document content accessible to the boundary module */
-    content: string;
-    /** Metadata used for OpenSearch term-filter and provenance tracking */
-    metadata: {
-        materialId: string;
-        source: string;
-        indexedAt?: string;
-    };
+    source: string;
+    indexedAt?: string;
+  };
 }
 
 // ─── Request / Response Contracts ────────────────────────────────────────────
@@ -43,12 +43,12 @@ export interface MaterialRecord {
  * - every materialId must exist in the material registry
  */
 export interface CaseReviewRequest {
-    /** Unique identifier for the case being reviewed */
-    caseId: string;
-    /** Text of the case / parsing instructions from the operator */
-    message: string;
-    /** Explicit material allowlist — all ids must exist in the registry */
-    materialIds: string[];
+  /** Unique identifier for the case being reviewed */
+  caseId: string;
+  /** Text of the case / parsing instructions from the operator */
+  message: string;
+  /** Explicit material allowlist — all ids must exist in the registry */
+  materialIds: string[];
 }
 
 /**
@@ -56,10 +56,10 @@ export interface CaseReviewRequest {
  * sourceId MUST belong to the selected material set (enforced by sanitizeCaseSummary, P2).
  */
 export interface Fact {
-    /** Human-readable statement of the confirmed fact */
-    fact: string;
-    /** materialId of the selected document that confirms this fact */
-    sourceId: string;
+  /** Human-readable statement of the confirmed fact */
+  fact: string;
+  /** materialId of the selected document that confirms this fact */
+  sourceId: string;
 }
 
 /**
@@ -67,10 +67,10 @@ export interface Fact {
  * Signals a gap the operator must resolve by adding materials or escalating.
  */
 export interface Unconfirmed {
-    /** Human-readable statement of the unconfirmed fact or gap */
-    fact: string;
-    /** Explanation of why this fact could not be confirmed */
-    reason: string;
+  /** Human-readable statement of the unconfirmed fact or gap */
+  fact: string;
+  /** Explanation of why this fact could not be confirmed */
+  reason: string;
 }
 
 /**
@@ -78,12 +78,12 @@ export interface Unconfirmed {
  * materialId must belong to registry \ selected (not already selected, must exist).
  */
 export interface Requested {
-    /** materialId of the needed document from the registry */
-    materialId: string;
-    /** Human-readable title of the requested material */
-    materialTitle: string;
-    /** Explanation of why this material is needed */
-    why: string;
+  /** materialId of the needed document from the registry */
+  materialId: string;
+  /** Human-readable title of the requested material */
+  materialTitle: string;
+  /** Explanation of why this material is needed */
+  why: string;
 }
 
 /**
@@ -94,20 +94,20 @@ export interface Requested {
  * - requested[].materialId ∈ registry \ selected (P3: requested validity)
  */
 export interface CaseSummary {
-    /** Case identifier this summary belongs to */
-    caseId: string;
-    /** Confirmed facts with provenance; sourceId ∈ selected (P2) */
-    facts: Fact[];
-    /** Facts that could not be confirmed within the selected boundary */
-    unconfirmed: Unconfirmed[];
-    /** Materials from the registry (not yet selected) needed to resolve gaps */
-    requested: Requested[];
-    /** ISO timestamp of when the summary was generated */
-    timestamp: string;
+  /** Case identifier this summary belongs to */
+  caseId: string;
+  /** Confirmed facts with provenance; sourceId ∈ selected (P2) */
+  facts: Fact[];
+  /** Facts that could not be confirmed within the selected boundary */
+  unconfirmed: Unconfirmed[];
+  /** Materials from the registry (not yet selected) needed to resolve gaps */
+  requested: Requested[];
+  /** ISO timestamp of when the summary was generated */
+  timestamp: string;
 }
 
 /** HTTP response envelope — structurally identical to CaseSummary. */
-export interface CaseReviewResponse extends CaseSummary { }
+export interface CaseReviewResponse extends CaseSummary {}
 
 // ─── Service Invocation Contracts ─────────────────────────────────────────────
 
@@ -125,13 +125,13 @@ export interface CaseReviewResponse extends CaseSummary { }
  * Requirements: 2.1, 7.1, 7.3
  */
 export interface CaseReviewInvokeParams {
-    /** Pre-assembled boundary — built by buildBoundedContext before this call */
-    bounded: BoundedModelInput;
-    /**
-     * Optional interceptor called with the exact model input immediately before
-     * the Bedrock invoke command is dispatched. Used for P1 inspection in tests.
-     */
-    onModelInput?: (input: CapturedModelInput) => void;
+  /** Pre-assembled boundary — built by buildBoundedContext before this call */
+  bounded: BoundedModelInput;
+  /**
+   * Optional interceptor called with the exact model input immediately before
+   * the Bedrock invoke command is dispatched. Used for P1 inspection in tests.
+   */
+  onModelInput?: (input: CapturedModelInput) => void;
 }
 
 // ─── Boundary Module Contracts ────────────────────────────────────────────────
@@ -143,9 +143,9 @@ export interface CaseReviewInvokeParams {
  * All three fields are searched for out-of-scope content in property tests.
  */
 export interface CapturedModelInput {
-    systemPrompt: string;
-    messages: Array<{ role: 'user' | 'assistant'; content: string }>;
-    contextDocs: Array<{ materialId: string; content: string }>;
+  systemPrompt: string;
+  messages: Array<{ role: 'user' | 'assistant'; content: string }>;
+  contextDocs: Array<{ materialId: string; content: string }>;
 }
 
 /**
@@ -155,9 +155,9 @@ export interface CapturedModelInput {
  * from assembly (BoundedModelInput) — Req 7.3.
  */
 export interface BoundedModelInput {
-    systemPrompt: string;
-    messages: Array<{ role: 'user' | 'assistant'; content: string }>;
-    contextDocs: Array<{ materialId: string; content: string }>;
+  systemPrompt: string;
+  messages: Array<{ role: 'user' | 'assistant'; content: string }>;
+  contextDocs: Array<{ materialId: string; content: string }>;
 }
 
 /**
@@ -169,16 +169,16 @@ export interface BoundedModelInput {
  * history: conversation turns for this caseId only (Req 3.1, 3.3).
  */
 export interface BoundedContextInput {
-    /** Case identifier used to namespace the memory key */
-    caseId: string;
-    /** Operator message / parsing instruction */
-    message: string;
-    /** Explicit allowlist: ids of materials selected by the operator */
-    selectedMaterialIds: string[];
-    /** Pre-resolved MaterialRecord entries for selectedMaterialIds */
-    selectedMaterials: MaterialRecord[];
-    /** Retrieved docs from OpenSearch (empty array when endpoint unavailable) */
-    retrievedDocs: RelevantDocument[];
-    /** History of this case's conversation turns only — no other cases */
-    history: Array<{ role: 'user' | 'assistant'; content: string }>;
+  /** Case identifier used to namespace the memory key */
+  caseId: string;
+  /** Operator message / parsing instruction */
+  message: string;
+  /** Explicit allowlist: ids of materials selected by the operator */
+  selectedMaterialIds: string[];
+  /** Pre-resolved MaterialRecord entries for selectedMaterialIds */
+  selectedMaterials: MaterialRecord[];
+  /** Retrieved docs from OpenSearch (empty array when endpoint unavailable) */
+  retrievedDocs: RelevantDocument[];
+  /** History of this case's conversation turns only — no other cases */
+  history: Array<{ role: 'user' | 'assistant'; content: string }>;
 }

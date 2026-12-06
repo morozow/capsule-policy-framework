@@ -51,8 +51,7 @@ export const PARITY_PALETTE: Readonly<Record<ParityTokenKey, string>> = {
 } as const;
 
 /** Mono font stack: `--mono` (index.html line 23). */
-export const PARITY_MONO_FONT_STACK =
-  'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
+export const PARITY_MONO_FONT_STACK = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
 
 /** Body base typography: `body { font: 16px/1.55 system-ui, sans-serif }`. */
 export const PARITY_BODY_FONT = {

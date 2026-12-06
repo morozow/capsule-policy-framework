@@ -23,17 +23,17 @@ import GlobalStyles from '@mui/material/GlobalStyles';
 import type { CSSObject } from '@mui/material/styles';
 
 import {
-    CAPSULE_EASING,
-    CAPSULE_MOTION,
-    CAPSULE_MONO_STACK,
-    CAPSULE_PALETTE,
+  CAPSULE_EASING,
+  CAPSULE_MOTION,
+  CAPSULE_MONO_STACK,
+  CAPSULE_PALETTE,
 } from './capsule.theme';
 import {
-    PARITY_APPROVE,
-    PARITY_CONSOLE,
-    PARITY_GRID,
-    PARITY_MOTION,
-    PARITY_RADII,
+  PARITY_APPROVE,
+  PARITY_CONSOLE,
+  PARITY_GRID,
+  PARITY_MOTION,
+  PARITY_RADII,
 } from './themeParity.constants';
 
 // ---------------------------------------------------------------------------
@@ -42,30 +42,30 @@ import {
 
 /** Global CSS classes injected by `CapsuleGlobalEffects`. */
 export enum CapsuleEffectClass {
-    /** Fixed faint engineering grid overlay (reference `body::before`). */
-    EngineeringGrid = 'capsule-engineering-grid',
-    /** Perspective tilt for the console paper (reference `.console`). */
-    ConsoleTilt = 'capsule-console-tilt',
-    /** Feed line with the reveal animation (reference `.feed .ln`). */
-    FeedLine = 'capsule-ln',
-    /** Blinking terminal caret (reference `.cursor`). */
-    Cursor = 'capsule-cursor',
-    /** Human-approval panel (reference `.approve`). */
-    Approve = 'capsule-approve',
+  /** Fixed faint engineering grid overlay (reference `body::before`). */
+  EngineeringGrid = 'capsule-engineering-grid',
+  /** Perspective tilt for the console paper (reference `.console`). */
+  ConsoleTilt = 'capsule-console-tilt',
+  /** Feed line with the reveal animation (reference `.feed .ln`). */
+  FeedLine = 'capsule-ln',
+  /** Blinking terminal caret (reference `.cursor`). */
+  Cursor = 'capsule-cursor',
+  /** Human-approval panel (reference `.approve`). */
+  Approve = 'capsule-approve',
 }
 
 /** Modifier class: approve panel visible (reference `.approve.show`). */
 export enum CapsuleEffectModifier {
-    /** Reveals the approve panel (opacity 1). */
-    Show = 'show',
+  /** Reveals the approve panel (opacity 1). */
+  Show = 'show',
 }
 
 /** Keyframe names injected by `CapsuleGlobalEffects`. */
 export enum CapsuleAnimationName {
-    /** Feed line reveal (reference `@keyframes ln`). */
-    Ln = 'capsule-ln',
-    /** Cursor blink (reference `@keyframes blink`). */
-    Blink = 'capsule-blink',
+  /** Feed line reveal (reference `@keyframes ln`). */
+  Ln = 'capsule-ln',
+  /** Cursor blink (reference `@keyframes blink`). */
+  Blink = 'capsule-blink',
 }
 
 // ---------------------------------------------------------------------------
@@ -100,35 +100,35 @@ const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
  * runtime the component re-renders with the new value.
  */
 export function useCapsuleReducedMotion(): boolean {
-    // Start with false: safe on the server, matches the initial client render.
-    const [reduced, setReduced] = useState(false);
+  // Start with false: safe on the server, matches the initial client render.
+  const [reduced, setReduced] = useState(false);
 
-    useEffect(() => {
-        // Effects never run during SSR — window access is safe here only.
-        if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-            return;
-        }
-        const queryList = window.matchMedia(REDUCED_MOTION_QUERY);
-        setReduced(queryList.matches);
+  useEffect(() => {
+    // Effects never run during SSR — window access is safe here only.
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return;
+    }
+    const queryList = window.matchMedia(REDUCED_MOTION_QUERY);
+    setReduced(queryList.matches);
 
-        const handleChange = (event: MediaQueryListEvent): void => {
-            setReduced(event.matches);
-        };
+    const handleChange = (event: MediaQueryListEvent): void => {
+      setReduced(event.matches);
+    };
 
-        // Modern browsers: addEventListener; older Safari: addListener.
-        if (typeof queryList.addEventListener === 'function') {
-            queryList.addEventListener('change', handleChange);
-            return () => {
-                queryList.removeEventListener('change', handleChange);
-            };
-        }
-        queryList.addListener(handleChange);
-        return () => {
-            queryList.removeListener(handleChange);
-        };
-    }, []);
+    // Modern browsers: addEventListener; older Safari: addListener.
+    if (typeof queryList.addEventListener === 'function') {
+      queryList.addEventListener('change', handleChange);
+      return () => {
+        queryList.removeEventListener('change', handleChange);
+      };
+    }
+    queryList.addListener(handleChange);
+    return () => {
+      queryList.removeListener(handleChange);
+    };
+  }, []);
 
-    return reduced;
+  return reduced;
 }
 
 // ---------------------------------------------------------------------------
@@ -140,18 +140,18 @@ export function useCapsuleReducedMotion(): boolean {
  * transform: none } }`.
  */
 const feedLineKeyframes: CSSObject = {
-    [`@keyframes ${CapsuleAnimationName.Ln}`]: {
-        to: { opacity: 1, transform: 'none' },
-    },
+  [`@keyframes ${CapsuleAnimationName.Ln}`]: {
+    to: { opacity: 1, transform: 'none' },
+  },
 };
 
 /**
  * Cursor blink keyframes: reference `@keyframes blink { 50% { opacity: 0 } }`.
  */
 const cursorKeyframes: CSSObject = {
-    [`@keyframes ${CapsuleAnimationName.Blink}`]: {
-        '50%': { opacity: 0 },
-    },
+  [`@keyframes ${CapsuleAnimationName.Blink}`]: {
+    '50%': { opacity: 0 },
+  },
 };
 
 /**
@@ -159,12 +159,12 @@ const cursorKeyframes: CSSObject = {
  * 56px cell lines masked to an ellipse around the hero area.
  */
 const engineeringGrid: CSSObject = {
-    position: 'fixed',
-    inset: 0,
-    pointerEvents: 'none',
-    background: `linear-gradient(${PARITY_GRID.lineColor} 1px, transparent 1px) 0 0/100% ${PARITY_GRID.stepPx}px, linear-gradient(90deg, ${PARITY_GRID.lineColor} 1px, transparent 1px) 0 0/${PARITY_GRID.stepPx}px 100%`,
-    mask: 'radial-gradient(ellipse at 50% 30%, #000 30%, transparent 75%)',
-    WebkitMask: 'radial-gradient(ellipse at 50% 30%, #000 30%, transparent 75%)',
+  position: 'fixed',
+  inset: 0,
+  pointerEvents: 'none',
+  background: `linear-gradient(${PARITY_GRID.lineColor} 1px, transparent 1px) 0 0/100% ${PARITY_GRID.stepPx}px, linear-gradient(90deg, ${PARITY_GRID.lineColor} 1px, transparent 1px) 0 0/${PARITY_GRID.stepPx}px 100%`,
+  mask: 'radial-gradient(ellipse at 50% 30%, #000 30%, transparent 75%)',
+  WebkitMask: 'radial-gradient(ellipse at 50% 30%, #000 30%, transparent 75%)',
 };
 
 /**
@@ -172,9 +172,9 @@ const engineeringGrid: CSSObject = {
  * flattening on hover (and keyboard focus).
  */
 const consoleTilt: CSSObject = {
-    transform: `perspective(${PARITY_CONSOLE.perspectivePx}px) rotateY(${PARITY_CONSOLE.rotateYDeg}deg) rotateX(${PARITY_CONSOLE.rotateXDeg}deg)`,
-    transition: `transform ${CAPSULE_MOTION.duration}ms ${CAPSULE_EASING}`,
-    '&:hover, &:focus-visible': { transform: 'none' },
+  transform: `perspective(${PARITY_CONSOLE.perspectivePx}px) rotateY(${PARITY_CONSOLE.rotateYDeg}deg) rotateX(${PARITY_CONSOLE.rotateXDeg}deg)`,
+  transition: `transform ${CAPSULE_MOTION.duration}ms ${CAPSULE_EASING}`,
+  '&:hover, &:focus-visible': { transform: 'none' },
 };
 
 /**
@@ -182,21 +182,21 @@ const consoleTilt: CSSObject = {
  * the reveal keyframes.
  */
 const feedLine: CSSObject = {
-    opacity: 0,
-    transform: 'translateY(6px)',
-    animation: `${CapsuleAnimationName.Ln} ${PARITY_MOTION.ln.durationMs}ms ${PARITY_MOTION.ln.easing} ${PARITY_MOTION.ln.fill}`,
+  opacity: 0,
+  transform: 'translateY(6px)',
+  animation: `${CapsuleAnimationName.Ln} ${PARITY_MOTION.ln.durationMs}ms ${PARITY_MOTION.ln.easing} ${PARITY_MOTION.ln.fill}`,
 };
 
 /**
  * Terminal caret: reference `.cursor`.
  */
 const cursor: CSSObject = {
-    display: 'inline-block',
-    width: 8,
-    height: 15,
-    background: CAPSULE_PALETTE.accent,
-    verticalAlign: '-2px',
-    animation: `${CapsuleAnimationName.Blink} ${PARITY_MOTION.blink.durationMs}ms ${PARITY_MOTION.blink.timing} ${PARITY_MOTION.blink.iteration}`,
+  display: 'inline-block',
+  width: 8,
+  height: 15,
+  background: CAPSULE_PALETTE.accent,
+  verticalAlign: '-2px',
+  animation: `${CapsuleAnimationName.Blink} ${PARITY_MOTION.blink.durationMs}ms ${PARITY_MOTION.blink.timing} ${PARITY_MOTION.blink.iteration}`,
 };
 
 /**
@@ -204,15 +204,15 @@ const cursor: CSSObject = {
  * panel, revealed by the `show` modifier.
  */
 const approve: CSSObject = {
-    border: PARITY_APPROVE.border,
-    borderRadius: PARITY_RADII.approve,
-    background: PARITY_APPROVE.background,
-    fontFamily: CAPSULE_MONO_STACK,
-    fontSize: '.8rem',
-    color: PARITY_APPROVE.text,
-    opacity: 0,
-    transition: `opacity ${APPROVE_FADE_DURATION_MS}ms`,
-    [`&.${CapsuleEffectModifier.Show}`]: { opacity: 1 },
+  border: PARITY_APPROVE.border,
+  borderRadius: PARITY_RADII.approve,
+  background: PARITY_APPROVE.background,
+  fontFamily: CAPSULE_MONO_STACK,
+  fontSize: '.8rem',
+  color: PARITY_APPROVE.text,
+  opacity: 0,
+  transition: `opacity ${APPROVE_FADE_DURATION_MS}ms`,
+  [`&.${CapsuleEffectModifier.Show}`]: { opacity: 1 },
 };
 
 /**
@@ -220,20 +220,20 @@ const approve: CSSObject = {
  * — motion is disabled while the grid and layout stay intact.
  */
 const reducedMotion: CSSObject = {
-    '@media (prefers-reduced-motion: reduce)': {
-        [`.${CapsuleEffectClass.FeedLine}, .${CapsuleEffectClass.Cursor}`]: {
-            animation: 'none',
-            opacity: 1,
-            transform: 'none',
-        },
-        [`.${CapsuleEffectClass.ConsoleTilt}`]: {
-            transform: 'none',
-            transition: 'none',
-        },
-        [`.${CapsuleEffectClass.Approve}`]: {
-            transition: 'none',
-        },
+  '@media (prefers-reduced-motion: reduce)': {
+    [`.${CapsuleEffectClass.FeedLine}, .${CapsuleEffectClass.Cursor}`]: {
+      animation: 'none',
+      opacity: 1,
+      transform: 'none',
     },
+    [`.${CapsuleEffectClass.ConsoleTilt}`]: {
+      transform: 'none',
+      transition: 'none',
+    },
+    [`.${CapsuleEffectClass.Approve}`]: {
+      transition: 'none',
+    },
+  },
 };
 
 // ---------------------------------------------------------------------------
@@ -250,16 +250,16 @@ const reducedMotion: CSSObject = {
  * constants, so a constant drift surfaces here as a failed assertion.
  */
 export const CAPSULE_EFFECT_STYLES = {
-    /** Engineering grid `body::before` CSS properties. */
-    engineeringGrid,
-    /** Console perspective tilt CSS properties. */
-    consoleTilt,
-    /** Feed line reveal CSS properties. */
-    feedLine,
-    /** Terminal cursor CSS properties. */
-    cursor,
-    /** Approve panel CSS properties. */
-    approve,
+  /** Engineering grid `body::before` CSS properties. */
+  engineeringGrid,
+  /** Console perspective tilt CSS properties. */
+  consoleTilt,
+  /** Feed line reveal CSS properties. */
+  feedLine,
+  /** Terminal cursor CSS properties. */
+  cursor,
+  /** Approve panel CSS properties. */
+  approve,
 } as const;
 
 /**
@@ -271,18 +271,18 @@ export const CAPSULE_EFFECT_STYLES = {
  * `.ts` compilation unit.
  */
 export function CapsuleGlobalEffects(): React.JSX.Element {
-    return createElement(GlobalStyles, {
-        styles: {
-            ...feedLineKeyframes,
-            ...cursorKeyframes,
-            ...reducedMotion,
-            [`.${CapsuleEffectClass.EngineeringGrid}`]: engineeringGrid,
-            [`.${CapsuleEffectClass.ConsoleTilt}`]: consoleTilt,
-            [`.${CapsuleEffectClass.FeedLine}`]: feedLine,
-            [`.${CapsuleEffectClass.Cursor}`]: cursor,
-            [`.${CapsuleEffectClass.Approve}`]: approve,
-        },
-    });
+  return createElement(GlobalStyles, {
+    styles: {
+      ...feedLineKeyframes,
+      ...cursorKeyframes,
+      ...reducedMotion,
+      [`.${CapsuleEffectClass.EngineeringGrid}`]: engineeringGrid,
+      [`.${CapsuleEffectClass.ConsoleTilt}`]: consoleTilt,
+      [`.${CapsuleEffectClass.FeedLine}`]: feedLine,
+      [`.${CapsuleEffectClass.Cursor}`]: cursor,
+      [`.${CapsuleEffectClass.Approve}`]: approve,
+    },
+  });
 }
 
 export default CapsuleGlobalEffects;

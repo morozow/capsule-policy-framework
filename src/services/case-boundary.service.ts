@@ -32,13 +32,13 @@
 
 import type { RelevantDocument } from '../types/chat.types';
 import type {
-    BoundedContextInput,
-    BoundedModelInput,
-    CaseReviewRequest,
-    CaseSummary,
-    Fact,
-    Requested,
-    Unconfirmed,
+  BoundedContextInput,
+  BoundedModelInput,
+  CaseReviewRequest,
+  CaseSummary,
+  Fact,
+  Requested,
+  Unconfirmed,
 } from '../types/case-review.types';
 import type { MaterialRegistry } from './material-registry.service';
 
@@ -62,7 +62,7 @@ import type { MaterialRegistry } from './material-registry.service';
  * Requirements: 3.3
  */
 export function caseMemoryKey(caseId: string): string {
-    return `case:${caseId}`;
+  return `case:${caseId}`;
 }
 
 // ─── 2. Request Validation ───────────────────────────────────────────────────
@@ -93,60 +93,60 @@ export function caseMemoryKey(caseId: string): string {
  * Requirements: 1.1, 1.2, 1.3
  */
 export function validateCaseReviewRequest(
-    body: unknown,
-    registry: MaterialRegistry,
+  body: unknown,
+  registry: MaterialRegistry
 ): { ok: true; request: CaseReviewRequest } | { ok: false; status: 400; error: string } {
-    if (body === null || typeof body !== 'object' || Array.isArray(body)) {
-        return { ok: false, status: 400, error: 'caseId is required' };
+  if (body === null || typeof body !== 'object' || Array.isArray(body)) {
+    return { ok: false, status: 400, error: 'caseId is required' };
+  }
+
+  const record = body as Record<string, unknown>;
+
+  // ── caseId ──────────────────────────────────────────────────────────────
+  if (
+    !Object.prototype.hasOwnProperty.call(record, 'caseId') ||
+    typeof record['caseId'] !== 'string' ||
+    record['caseId'].trim().length === 0
+  ) {
+    return { ok: false, status: 400, error: 'caseId is required' };
+  }
+
+  // ── message ─────────────────────────────────────────────────────────────
+  if (
+    !Object.prototype.hasOwnProperty.call(record, 'message') ||
+    typeof record['message'] !== 'string' ||
+    record['message'].trim().length === 0
+  ) {
+    return { ok: false, status: 400, error: 'message is required' };
+  }
+
+  // ── materialIds ─────────────────────────────────────────────────────────
+  if (
+    !Object.prototype.hasOwnProperty.call(record, 'materialIds') ||
+    !Array.isArray(record['materialIds']) ||
+    (record['materialIds'] as unknown[]).length === 0
+  ) {
+    return { ok: false, status: 400, error: 'materialIds is required' };
+  }
+
+  const materialIds = record['materialIds'] as unknown[];
+
+  // Every element must be a string that exists in the registry.
+  for (const id of materialIds) {
+    if (typeof id !== 'string' || !registry.has(id)) {
+      const displayId = typeof id === 'string' ? id : String(id);
+      return { ok: false, status: 400, error: `Unknown materialId: ${displayId}` };
     }
+  }
 
-    const record = body as Record<string, unknown>;
+  // All checks passed — build the validated request value.
+  const request: CaseReviewRequest = {
+    caseId: (record['caseId'] as string).trim(),
+    message: (record['message'] as string).trim(),
+    materialIds: materialIds as string[],
+  };
 
-    // ── caseId ──────────────────────────────────────────────────────────────
-    if (
-        !Object.prototype.hasOwnProperty.call(record, 'caseId') ||
-        typeof record['caseId'] !== 'string' ||
-        record['caseId'].trim().length === 0
-    ) {
-        return { ok: false, status: 400, error: 'caseId is required' };
-    }
-
-    // ── message ─────────────────────────────────────────────────────────────
-    if (
-        !Object.prototype.hasOwnProperty.call(record, 'message') ||
-        typeof record['message'] !== 'string' ||
-        record['message'].trim().length === 0
-    ) {
-        return { ok: false, status: 400, error: 'message is required' };
-    }
-
-    // ── materialIds ─────────────────────────────────────────────────────────
-    if (
-        !Object.prototype.hasOwnProperty.call(record, 'materialIds') ||
-        !Array.isArray(record['materialIds']) ||
-        (record['materialIds'] as unknown[]).length === 0
-    ) {
-        return { ok: false, status: 400, error: 'materialIds is required' };
-    }
-
-    const materialIds = record['materialIds'] as unknown[];
-
-    // Every element must be a string that exists in the registry.
-    for (const id of materialIds) {
-        if (typeof id !== 'string' || !registry.has(id)) {
-            const displayId = typeof id === 'string' ? id : String(id);
-            return { ok: false, status: 400, error: `Unknown materialId: ${displayId}` };
-        }
-    }
-
-    // All checks passed — build the validated request value.
-    const request: CaseReviewRequest = {
-        caseId: (record['caseId'] as string).trim(),
-        message: (record['message'] as string).trim(),
-        materialIds: materialIds as string[],
-    };
-
-    return { ok: true, request };
+  return { ok: true, request };
 }
 
 // ─── 3. Allowlist Filter ─────────────────────────────────────────────────────
@@ -168,15 +168,15 @@ export function validateCaseReviewRequest(
  * Requirements: 2.2, 2.4
  */
 export function filterRetrievedContext(
-    retrievedDocs: RelevantDocument[],
-    selectedMaterialIds: string[],
+  retrievedDocs: RelevantDocument[],
+  selectedMaterialIds: string[]
 ): RelevantDocument[] {
-    const allowlist = new Set(selectedMaterialIds);
+  const allowlist = new Set(selectedMaterialIds);
 
-    return retrievedDocs.filter((doc) => {
-        const materialId = doc.metadata?.['materialId'];
-        return typeof materialId === 'string' && allowlist.has(materialId);
-    });
+  return retrievedDocs.filter((doc) => {
+    const materialId = doc.metadata?.['materialId'];
+    return typeof materialId === 'string' && allowlist.has(materialId);
+  });
 }
 
 // ─── 4. Bounded Context Assembly ─────────────────────────────────────────────
@@ -225,96 +225,88 @@ export function filterRetrievedContext(
  * Requirements: 2.1, 2.3, 2.5, 4.2, 6.3
  */
 export function buildBoundedContext(input: BoundedContextInput): BoundedModelInput {
-    const {
-        message,
-        selectedMaterialIds,
-        selectedMaterials,
-        retrievedDocs,
-        history,
-    } = input;
+  const { message, selectedMaterialIds, selectedMaterials, retrievedDocs, history } = input;
 
-    // ── 1. Build contextDocs ─────────────────────────────────────────────────
-    //
-    // Start with a map keyed by materialId, seeded from the registry baseline.
-    // The insertion order follows `selectedMaterialIds` so the output is
-    // deterministic regardless of the order of `selectedMaterials` or
-    // `retrievedDocs`.
+  // ── 1. Build contextDocs ─────────────────────────────────────────────────
+  //
+  // Start with a map keyed by materialId, seeded from the registry baseline.
+  // The insertion order follows `selectedMaterialIds` so the output is
+  // deterministic regardless of the order of `selectedMaterials` or
+  // `retrievedDocs`.
 
-    const selectedSet = new Set(selectedMaterialIds);
+  const selectedSet = new Set(selectedMaterialIds);
 
-    // Seed from registry: one entry per selected id, in selectedMaterialIds order.
-    const contextMap = new Map<string, { materialId: string; content: string }>();
-    for (const id of selectedMaterialIds) {
-        const record = selectedMaterials.find((m) => m.materialId === id);
-        if (record !== undefined) {
-            contextMap.set(id, { materialId: id, content: record.content });
-        }
+  // Seed from registry: one entry per selected id, in selectedMaterialIds order.
+  const contextMap = new Map<string, { materialId: string; content: string }>();
+  for (const id of selectedMaterialIds) {
+    const record = selectedMaterials.find((m) => m.materialId === id);
+    if (record !== undefined) {
+      contextMap.set(id, { materialId: id, content: record.content });
     }
+  }
 
-    // Overlay from retrieved docs: only for ids already in the selected set.
-    // This replaces the registry-sourced content with the vector-search chunk
-    // when OpenSearch is available and returns a hit for that material.
-    for (const doc of retrievedDocs) {
-        const materialId = doc.metadata?.['materialId'];
-        if (typeof materialId === 'string' && selectedSet.has(materialId)) {
-            contextMap.set(materialId, { materialId, content: doc.content });
-        }
+  // Overlay from retrieved docs: only for ids already in the selected set.
+  // This replaces the registry-sourced content with the vector-search chunk
+  // when OpenSearch is available and returns a hit for that material.
+  for (const doc of retrievedDocs) {
+    const materialId = doc.metadata?.['materialId'];
+    if (typeof materialId === 'string' && selectedSet.has(materialId)) {
+      contextMap.set(materialId, { materialId, content: doc.content });
     }
+  }
 
-    // Preserve selectedMaterialIds order (Map iteration is insertion-order;
-    // overlay does not change insertion order — it only updates the value).
-    const contextDocs = Array.from(contextMap.values());
+  // Preserve selectedMaterialIds order (Map iteration is insertion-order;
+  // overlay does not change insertion order — it only updates the value).
+  const contextDocs = Array.from(contextMap.values());
 
-    // ── 2. Build systemPrompt ────────────────────────────────────────────────
-    //
-    // Three sections:
-    //   (a) Role + task instruction
-    //   (b) JSON output schema
-    //   (c) sourceId constraint + material catalogue
+  // ── 2. Build systemPrompt ────────────────────────────────────────────────
+  //
+  // Three sections:
+  //   (a) Role + task instruction
+  //   (b) JSON output schema
+  //   (c) sourceId constraint + material catalogue
 
-    const materialListLines = contextDocs
-        .map((doc) => `  - ${doc.materialId}`)
-        .join('\n');
+  const materialListLines = contextDocs.map((doc) => `  - ${doc.materialId}`).join('\n');
 
-    const selectedIdsInline = selectedMaterialIds.join(', ');
+  const selectedIdsInline = selectedMaterialIds.join(', ');
 
-    const systemPrompt = [
-        'You are a case review assistant. Your task is to analyze the provided case',
-        'and the supporting materials, then produce a structured case summary.',
-        '',
-        'You MUST respond with a single JSON object that conforms exactly to this schema:',
-        '{',
-        '  "caseId": "<string>",',
-        '  "facts": [{ "fact": "<string>", "sourceId": "<materialId>" }],',
-        '  "unconfirmed": [{ "fact": "<string>", "reason": "<string>" }],',
-        '  "requested": [{ "materialId": "<string>", "materialTitle": "<string>", "why": "<string>" }],',
-        '  "timestamp": "<ISO 8601 string>"',
-        '}',
-        '',
-        'CRITICAL RULE — sourceId constraint:',
-        `  Every "sourceId" value in "facts" MUST be one of the following materialIds: ${selectedIdsInline}`,
-        '  Do NOT reference any materialId outside this list.',
-        '  If a fact cannot be confirmed by any of the listed materials, place it in "unconfirmed".',
-        '',
-        'Available materials for this review:',
-        materialListLines,
-        '',
-        'If a fact requires a material not in the list above, include that material in "requested"',
-        'with the materialId, its title, and the reason it is needed.',
-        'Only request materials you have not already been given.',
-    ].join('\n');
+  const systemPrompt = [
+    'You are a case review assistant. Your task is to analyze the provided case',
+    'and the supporting materials, then produce a structured case summary.',
+    '',
+    'You MUST respond with a single JSON object that conforms exactly to this schema:',
+    '{',
+    '  "caseId": "<string>",',
+    '  "facts": [{ "fact": "<string>", "sourceId": "<materialId>" }],',
+    '  "unconfirmed": [{ "fact": "<string>", "reason": "<string>" }],',
+    '  "requested": [{ "materialId": "<string>", "materialTitle": "<string>", "why": "<string>" }],',
+    '  "timestamp": "<ISO 8601 string>"',
+    '}',
+    '',
+    'CRITICAL RULE — sourceId constraint:',
+    `  Every "sourceId" value in "facts" MUST be one of the following materialIds: ${selectedIdsInline}`,
+    '  Do NOT reference any materialId outside this list.',
+    '  If a fact cannot be confirmed by any of the listed materials, place it in "unconfirmed".',
+    '',
+    'Available materials for this review:',
+    materialListLines,
+    '',
+    'If a fact requires a material not in the list above, include that material in "requested"',
+    'with the materialId, its title, and the reason it is needed.',
+    'Only request materials you have not already been given.',
+  ].join('\n');
 
-    // ── 3. Build messages ────────────────────────────────────────────────────
-    //
-    // History turns are already scoped to this caseId by the caller (Req 3.3).
-    // Append the current user message as the final turn.
+  // ── 3. Build messages ────────────────────────────────────────────────────
+  //
+  // History turns are already scoped to this caseId by the caller (Req 3.3).
+  // Append the current user message as the final turn.
 
-    const messages: Array<{ role: 'user' | 'assistant'; content: string }> = [
-        ...history,
-        { role: 'user' as const, content: message },
-    ];
+  const messages: Array<{ role: 'user' | 'assistant'; content: string }> = [
+    ...history,
+    { role: 'user' as const, content: message },
+  ];
 
-    return { systemPrompt, messages, contextDocs };
+  return { systemPrompt, messages, contextDocs };
 }
 
 // ─── 5. Response Sanitizer (P2 Enforcement) ──────────────────────────────────
@@ -340,144 +332,138 @@ export function buildBoundedContext(input: BoundedContextInput): BoundedModelInp
  * Requirements: 4.3, 4.4, 5.2, 5.3
  */
 export function sanitizeCaseSummary(
-    raw: unknown,
-    selectedMaterialIds: string[],
-    registry: MaterialRegistry,
+  raw: unknown,
+  selectedMaterialIds: string[],
+  registry: MaterialRegistry
 ): CaseSummary {
-    // ── 1. Parse ─────────────────────────────────────────────────────────────
-    //
-    // Accept a pre-parsed object directly or attempt JSON.parse on a string.
-    // Any parse failure (SyntaxError, non-object result) triggers the fallback.
+  // ── 1. Parse ─────────────────────────────────────────────────────────────
+  //
+  // Accept a pre-parsed object directly or attempt JSON.parse on a string.
+  // Any parse failure (SyntaxError, non-object result) triggers the fallback.
 
-    let parsed: unknown;
+  let parsed: unknown;
 
-    if (typeof raw === 'string') {
-        try {
-            parsed = JSON.parse(raw);
-        } catch {
-            return {
-                caseId: '',
-                facts: [],
-                unconfirmed: [{ fact: '', reason: 'model returned unparseable output' }],
-                requested: [],
-                timestamp: new Date().toISOString(),
-            };
-        }
+  if (typeof raw === 'string') {
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      return {
+        caseId: '',
+        facts: [],
+        unconfirmed: [{ fact: '', reason: 'model returned unparseable output' }],
+        requested: [],
+        timestamp: new Date().toISOString(),
+      };
+    }
+  } else {
+    parsed = raw;
+  }
+
+  if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    return {
+      caseId: '',
+      facts: [],
+      unconfirmed: [{ fact: '', reason: 'model returned unparseable output' }],
+      requested: [],
+      timestamp: new Date().toISOString(),
+    };
+  }
+
+  const record = parsed as Record<string, unknown>;
+
+  // ── 2. Extract base fields ───────────────────────────────────────────────
+
+  const caseId = typeof record['caseId'] === 'string' ? record['caseId'] : '';
+  const timestamp =
+    typeof record['timestamp'] === 'string' && record['timestamp'].length > 0
+      ? record['timestamp']
+      : new Date().toISOString();
+
+  // ── 3. P2: Fact provenance enforcement ───────────────────────────────────
+  //
+  // Iterate the model's facts array. Facts with a sourceId that belongs to
+  // selectedMaterialIds are kept. Facts with any other sourceId (unknown,
+  // out-of-scope, or missing) are moved to unconfirmed[] with a fixed reason
+  // string so the operator can see exactly why they were demoted.
+
+  const selectedSet = new Set(selectedMaterialIds);
+
+  const confirmedFacts: Fact[] = [];
+  const demotedFromFacts: Unconfirmed[] = [];
+
+  const rawFacts = Array.isArray(record['facts']) ? (record['facts'] as unknown[]) : [];
+
+  for (const item of rawFacts) {
+    if (item === null || typeof item !== 'object' || Array.isArray(item)) {
+      continue; // malformed entry — skip entirely
+    }
+
+    const factRecord = item as Record<string, unknown>;
+    const fact = typeof factRecord['fact'] === 'string' ? factRecord['fact'] : '';
+    const sourceId = typeof factRecord['sourceId'] === 'string' ? factRecord['sourceId'] : '';
+
+    if (sourceId.length > 0 && selectedSet.has(sourceId)) {
+      confirmedFacts.push({ fact, sourceId });
     } else {
-        parsed = raw;
+      demotedFromFacts.push({ fact, reason: 'sourceId not in selected materials' });
+    }
+  }
+
+  // ── 4. Pass-through unconfirmed from the model ───────────────────────────
+  //
+  // The model may already mark items as unconfirmed (e.g. facts it could not
+  // source). These are preserved as-is. Demoted facts are appended after.
+
+  const rawUnconfirmed = Array.isArray(record['unconfirmed'])
+    ? (record['unconfirmed'] as unknown[])
+    : [];
+
+  const passedThroughUnconfirmed: Unconfirmed[] = [];
+
+  for (const item of rawUnconfirmed) {
+    if (item === null || typeof item !== 'object' || Array.isArray(item)) {
+      continue;
     }
 
-    if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
-        return {
-            caseId: '',
-            facts: [],
-            unconfirmed: [{ fact: '', reason: 'model returned unparseable output' }],
-            requested: [],
-            timestamp: new Date().toISOString(),
-        };
+    const u = item as Record<string, unknown>;
+    passedThroughUnconfirmed.push({
+      fact: typeof u['fact'] === 'string' ? u['fact'] : '',
+      reason: typeof u['reason'] === 'string' ? u['reason'] : '',
+    });
+  }
+
+  const unconfirmed: Unconfirmed[] = [...passedThroughUnconfirmed, ...demotedFromFacts];
+
+  // ── 5. P3: Requested[] validation ────────────────────────────────────────
+  //
+  // Keep only entries where:
+  //   (a) materialId is a string that exists in the registry, AND
+  //   (b) materialId is NOT already in selectedMaterialIds.
+  //
+  // This prevents the model from requesting materials the operator already
+  // provided, or inventing materialIds that do not exist in the registry.
+
+  const rawRequested = Array.isArray(record['requested']) ? (record['requested'] as unknown[]) : [];
+
+  const requested: Requested[] = [];
+
+  for (const item of rawRequested) {
+    if (item === null || typeof item !== 'object' || Array.isArray(item)) {
+      continue;
     }
 
-    const record = parsed as Record<string, unknown>;
+    const r = item as Record<string, unknown>;
+    const materialId = typeof r['materialId'] === 'string' ? r['materialId'] : '';
 
-    // ── 2. Extract base fields ───────────────────────────────────────────────
-
-    const caseId = typeof record['caseId'] === 'string' ? record['caseId'] : '';
-    const timestamp =
-        typeof record['timestamp'] === 'string' && record['timestamp'].length > 0
-            ? record['timestamp']
-            : new Date().toISOString();
-
-    // ── 3. P2: Fact provenance enforcement ───────────────────────────────────
-    //
-    // Iterate the model's facts array. Facts with a sourceId that belongs to
-    // selectedMaterialIds are kept. Facts with any other sourceId (unknown,
-    // out-of-scope, or missing) are moved to unconfirmed[] with a fixed reason
-    // string so the operator can see exactly why they were demoted.
-
-    const selectedSet = new Set(selectedMaterialIds);
-
-    const confirmedFacts: Fact[] = [];
-    const demotedFromFacts: Unconfirmed[] = [];
-
-    const rawFacts = Array.isArray(record['facts']) ? (record['facts'] as unknown[]) : [];
-
-    for (const item of rawFacts) {
-        if (item === null || typeof item !== 'object' || Array.isArray(item)) {
-            continue; // malformed entry — skip entirely
-        }
-
-        const factRecord = item as Record<string, unknown>;
-        const fact = typeof factRecord['fact'] === 'string' ? factRecord['fact'] : '';
-        const sourceId = typeof factRecord['sourceId'] === 'string' ? factRecord['sourceId'] : '';
-
-        if (sourceId.length > 0 && selectedSet.has(sourceId)) {
-            confirmedFacts.push({ fact, sourceId });
-        } else {
-            demotedFromFacts.push({ fact, reason: 'sourceId not in selected materials' });
-        }
+    if (materialId.length > 0 && registry.has(materialId) && !selectedSet.has(materialId)) {
+      requested.push({
+        materialId,
+        materialTitle: typeof r['materialTitle'] === 'string' ? r['materialTitle'] : '',
+        why: typeof r['why'] === 'string' ? r['why'] : '',
+      });
     }
+    // Entries failing either guard are silently dropped — the model is not trusted.
+  }
 
-    // ── 4. Pass-through unconfirmed from the model ───────────────────────────
-    //
-    // The model may already mark items as unconfirmed (e.g. facts it could not
-    // source). These are preserved as-is. Demoted facts are appended after.
-
-    const rawUnconfirmed = Array.isArray(record['unconfirmed'])
-        ? (record['unconfirmed'] as unknown[])
-        : [];
-
-    const passedThroughUnconfirmed: Unconfirmed[] = [];
-
-    for (const item of rawUnconfirmed) {
-        if (item === null || typeof item !== 'object' || Array.isArray(item)) {
-            continue;
-        }
-
-        const u = item as Record<string, unknown>;
-        passedThroughUnconfirmed.push({
-            fact: typeof u['fact'] === 'string' ? u['fact'] : '',
-            reason: typeof u['reason'] === 'string' ? u['reason'] : '',
-        });
-    }
-
-    const unconfirmed: Unconfirmed[] = [...passedThroughUnconfirmed, ...demotedFromFacts];
-
-    // ── 5. P3: Requested[] validation ────────────────────────────────────────
-    //
-    // Keep only entries where:
-    //   (a) materialId is a string that exists in the registry, AND
-    //   (b) materialId is NOT already in selectedMaterialIds.
-    //
-    // This prevents the model from requesting materials the operator already
-    // provided, or inventing materialIds that do not exist in the registry.
-
-    const rawRequested = Array.isArray(record['requested'])
-        ? (record['requested'] as unknown[])
-        : [];
-
-    const requested: Requested[] = [];
-
-    for (const item of rawRequested) {
-        if (item === null || typeof item !== 'object' || Array.isArray(item)) {
-            continue;
-        }
-
-        const r = item as Record<string, unknown>;
-        const materialId = typeof r['materialId'] === 'string' ? r['materialId'] : '';
-
-        if (
-            materialId.length > 0 &&
-            registry.has(materialId) &&
-            !selectedSet.has(materialId)
-        ) {
-            requested.push({
-                materialId,
-                materialTitle: typeof r['materialTitle'] === 'string' ? r['materialTitle'] : '',
-                why: typeof r['why'] === 'string' ? r['why'] : '',
-            });
-        }
-        // Entries failing either guard are silently dropped — the model is not trusted.
-    }
-
-    return { caseId, facts: confirmedFacts, unconfirmed, requested, timestamp };
+  return { caseId, facts: confirmedFacts, unconfirmed, requested, timestamp };
 }

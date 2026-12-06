@@ -15,33 +15,33 @@ import Typography from '@mui/material/Typography';
  * Stub home page. Renders a single link to the Boundary Console.
  */
 export default function HomePage(): JSX.Element {
-    return (
-        <Box
-            component="main"
-            sx={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center',
-                minHeight: '100vh',
-                gap: 2,
-            }}
-        >
-            <Typography variant="h1" component="h1" sx={{ fontSize: '2rem' }}>
-                Capsule Policy Framework
-            </Typography>
-            <Box
-                component="a"
-                href="/console"
-                sx={{
-                    fontSize: '1.1rem',
-                    color: 'primary.main',
-                    textDecoration: 'none',
-                    '&:hover': { textDecoration: 'underline' },
-                }}
-            >
-                → Open Console (/console)
-            </Box>
-        </Box>
-    );
+  return (
+    <Box
+      component="main"
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        minHeight: '100vh',
+        gap: 2,
+      }}
+    >
+      <Typography variant="h1" component="h1" sx={{ fontSize: '2rem' }}>
+        Capsule Policy Framework
+      </Typography>
+      <Box
+        component="a"
+        href="/console"
+        sx={{
+          fontSize: '1.1rem',
+          color: 'primary.main',
+          textDecoration: 'none',
+          '&:hover': { textDecoration: 'underline' },
+        }}
+      >
+        → Open Console (/console)
+      </Box>
+    </Box>
+  );
 }

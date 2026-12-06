@@ -21,22 +21,22 @@
  */
 
 import type {
-    CaseSummaryDto,
-    CaseReviewRequestDto,
-    RequestedMaterialDto,
+  CaseSummaryDto,
+  CaseReviewRequestDto,
+  RequestedMaterialDto,
 } from '../api/caseReviewApi';
 import { DEMO_MATERIALS as FIXTURE_MATERIALS } from '../fixtures/demo-materials';
 
 // Re-export the wire DTOs from the API boundary so existing downstream
 // imports (pages, components, tests) keep their stable names.
 export type {
-    CaseSummaryDto,
-    CaseReviewRequestDto,
-    CaseFactDto,
-    UnconfirmedClaimDto,
-    RequestedMaterialDto,
-    CaseReviewBadRequestDto,
-    CaseReviewResult,
+  CaseSummaryDto,
+  CaseReviewRequestDto,
+  CaseFactDto,
+  UnconfirmedClaimDto,
+  RequestedMaterialDto,
+  CaseReviewBadRequestDto,
+  CaseReviewResult,
 } from '../api/caseReviewApi';
 export { CaseReviewResultKind } from '../api/caseReviewApi';
 
@@ -48,9 +48,9 @@ export { CaseReviewResultKind } from '../api/caseReviewApi';
  * of truth for "fact X lives only in mat-003").
  */
 export interface DemoMaterial {
-    materialId: string;
-    title: string;
-    content: string;
+  materialId: string;
+  title: string;
+  content: string;
 }
 
 /**
@@ -58,13 +58,11 @@ export interface DemoMaterial {
  * Titles match the server registry so chips and `requested[].materialTitle`
  * render identically on both sides of the wire.
  */
-export const DEMO_MATERIALS: readonly DemoMaterial[] = FIXTURE_MATERIALS.map(
-    (record) => ({
-        materialId: record.materialId,
-        title: record.title,
-        content: record.content,
-    }),
-);
+export const DEMO_MATERIALS: readonly DemoMaterial[] = FIXTURE_MATERIALS.map((record) => ({
+  materialId: record.materialId,
+  title: record.title,
+  content: record.content,
+}));
 
 /**
  * Case identifier of the demo scenario.
@@ -79,10 +77,10 @@ export const DEMO_CASE_ID = 'CR-2024-0315';
  * Transitions are handled exclusively by {@link reduceWorkspaceState}.
  */
 export enum WorkspaceState {
-    Idle = 'idle',
-    Running = 'running',
-    Success = 'success',
-    Error = 'error',
+  Idle = 'idle',
+  Running = 'running',
+  Success = 'success',
+  Error = 'error',
 }
 
 /**
@@ -90,34 +88,34 @@ export enum WorkspaceState {
  * Derived in the page from WorkspaceState + summary content.
  */
 export enum ConsolePhase {
-    AwaitingLaunch = 'awaiting',
-    Reviewing = 'reviewing',
-    AwaitingApproval = 'awaiting-approval',
+  AwaitingLaunch = 'awaiting',
+  Reviewing = 'reviewing',
+  AwaitingApproval = 'awaiting-approval',
 }
 
 /**
  * Kind of a feed line, one per pipeline stage of the reference console.
  */
 export enum FeedEventKind {
-    Request = 'request',
-    Context = 'context',
-    Policy = 'policy',
-    Agent = 'agent',
-    Summary = 'summary',
-    Error = 'error',
+  Request = 'request',
+  Context = 'context',
+  Policy = 'policy',
+  Agent = 'agent',
+  Summary = 'summary',
+  Error = 'error',
 }
 
 /**
  * Rendering role of a single feed token (coloring/emphasis hint for the view).
  */
 export enum FeedTokenKind {
-    Key = 'key',
-    Value = 'value',
-    Ok = 'ok',
-    Warn = 'warn',
-    Denied = 'denied',
-    Chip = 'chip',
-    ChipHot = 'chip-hot',
+  Key = 'key',
+  Value = 'value',
+  Ok = 'ok',
+  Warn = 'warn',
+  Denied = 'denied',
+  Chip = 'chip',
+  ChipHot = 'chip-hot',
 }
 
 /**
@@ -125,19 +123,19 @@ export enum FeedTokenKind {
  * the request is never sent while blocked).
  */
 export enum LaunchBlockReason {
-    NoMessage = 'no-message',
-    NoMaterials = 'no-materials',
+  NoMessage = 'no-message',
+  NoMaterials = 'no-materials',
 }
 
 /**
  * State-machine events accepted by {@link reduceWorkspaceState}.
  */
 export enum WorkspaceEventKind {
-    Launch = 'launch',
-    Resolved = 'resolved',
-    Rejected = 'rejected',
-    Failed = 'failed',
-    Reset = 'reset',
+  Launch = 'launch',
+  Resolved = 'resolved',
+  Rejected = 'rejected',
+  Failed = 'failed',
+  Reset = 'reset',
 }
 
 // ─── Event payload contracts ─────────────────────────────────────────────────
@@ -147,62 +145,62 @@ export enum WorkspaceEventKind {
  * `Resolved` carries the summary that ended the run.
  */
 export type WorkspaceEvent =
-    | { kind: WorkspaceEventKind.Launch; request: CaseReviewRequestDto }
-    | { kind: WorkspaceEventKind.Resolved; summary: CaseSummaryDto }
-    | { kind: WorkspaceEventKind.Rejected; reason: string }
-    | { kind: WorkspaceEventKind.Failed }
-    | { kind: WorkspaceEventKind.Reset };
+  | { kind: WorkspaceEventKind.Launch; request: CaseReviewRequestDto }
+  | { kind: WorkspaceEventKind.Resolved; summary: CaseSummaryDto }
+  | { kind: WorkspaceEventKind.Rejected; reason: string }
+  | { kind: WorkspaceEventKind.Failed }
+  | { kind: WorkspaceEventKind.Reset };
 
 // ─── View-model contracts ────────────────────────────────────────────────────
 
 /** One styled token inside a feed line. */
 export interface FeedToken {
-    text: string;
-    kind: FeedTokenKind;
+  text: string;
+  kind: FeedTokenKind;
 }
 
 /** One line of the console feed, in canonical reference vocabulary. */
 export interface FeedLine {
-    kind: FeedEventKind;
-    /** Timestamp of the run (from the summary) or '' before completion. */
-    time: string;
-    tokens: FeedToken[];
+  kind: FeedEventKind;
+  /** Timestamp of the run (from the summary) or '' before completion. */
+  time: string;
+  tokens: FeedToken[];
 }
 
 /** A confirmed fact block with source provenance and expandable source content. */
 export interface FactBlock {
-    fact: string;
-    sourceId: string;
-    /** True iff sourceId was part of the materialIds actually sent. */
-    sourceKnown: boolean;
-    /** Content of the known material (empty string when unknown). */
-    sourceContent: string;
+  fact: string;
+  sourceId: string;
+  /** True iff sourceId was part of the materialIds actually sent. */
+  sourceKnown: boolean;
+  /** Content of the known material (empty string when unknown). */
+  sourceContent: string;
 }
 
 /** An unconfirmed fact linked to the material requested to resolve it. */
 export interface UnconfirmedBlock {
-    fact: string;
-    reason: string;
-    /** Requested material paired by position, or null when none is left. */
-    requested: RequestedMaterialDto | null;
+  fact: string;
+  reason: string;
+  /** Requested material paired by position, or null when none is left. */
+  requested: RequestedMaterialDto | null;
 }
 
 /** A material the model needs to close a gap. */
 export interface RequestedBlock {
-    materialId: string;
-    materialTitle: string;
-    why: string;
-    /** True iff the material is already in the current selection. */
-    alreadySelected: boolean;
+  materialId: string;
+  materialTitle: string;
+  why: string;
+  /** True iff the material is already in the current selection. */
+  alreadySelected: boolean;
 }
 
 /** Full view-model consumed by SummaryPanel. */
 export interface SummaryViewModel {
-    factBlocks: FactBlock[];
-    unconfirmedBlocks: UnconfirmedBlock[];
-    requestedBlocks: RequestedBlock[];
-    /** True when the approve panel must be shown (unconfirmed gap present). */
-    requiresApproval: boolean;
+  factBlocks: FactBlock[];
+  unconfirmedBlocks: UnconfirmedBlock[];
+  requestedBlocks: RequestedBlock[];
+  /** True when the approve panel must be shown (unconfirmed gap present). */
+  requiresApproval: boolean;
 }
 
 // ─── Pure functions ──────────────────────────────────────────────────────────
@@ -219,16 +217,16 @@ export interface SummaryViewModel {
  * @returns A new selection with the material added or removed
  */
 export function updateSelection(
-    current: ReadonlySet<string>,
-    materialId: string,
+  current: ReadonlySet<string>,
+  materialId: string
 ): ReadonlySet<string> {
-    const next = new Set(current);
-    if (next.has(materialId)) {
-        next.delete(materialId);
-    } else {
-        next.add(materialId);
-    }
-    return next;
+  const next = new Set(current);
+  if (next.has(materialId)) {
+    next.delete(materialId);
+  } else {
+    next.add(materialId);
+  }
+  return next;
 }
 
 /**
@@ -241,16 +239,16 @@ export function updateSelection(
  * @returns canLaunch plus the blocking reason (null when launchable)
  */
 export function validateLaunch(
-    message: string,
-    selection: ReadonlySet<string>,
+  message: string,
+  selection: ReadonlySet<string>
 ): { canLaunch: boolean; reason: LaunchBlockReason | null } {
-    if (message.trim().length === 0) {
-        return { canLaunch: false, reason: LaunchBlockReason.NoMessage };
-    }
-    if (selection.size === 0) {
-        return { canLaunch: false, reason: LaunchBlockReason.NoMaterials };
-    }
-    return { canLaunch: true, reason: null };
+  if (message.trim().length === 0) {
+    return { canLaunch: false, reason: LaunchBlockReason.NoMessage };
+  }
+  if (selection.size === 0) {
+    return { canLaunch: false, reason: LaunchBlockReason.NoMaterials };
+  }
+  return { canLaunch: true, reason: null };
 }
 
 /**
@@ -266,14 +264,14 @@ export function validateLaunch(
  * @returns The CaseReviewRequestDto body for POST /cases/review
  */
 export function buildReviewRequest(
-    message: string,
-    selection: ReadonlySet<string>,
+  message: string,
+  selection: ReadonlySet<string>
 ): CaseReviewRequestDto {
-    return {
-        caseId: DEMO_CASE_ID,
-        message: message.trim(),
-        materialIds: Array.from(selection).sort(),
-    };
+  return {
+    caseId: DEMO_CASE_ID,
+    message: message.trim(),
+    materialIds: Array.from(selection).sort(),
+  };
 }
 
 /**
@@ -287,12 +285,12 @@ export function buildReviewRequest(
  * @returns The extended selection
  */
 export function applyRequestedMaterial(
-    current: ReadonlySet<string>,
-    materialId: string,
+  current: ReadonlySet<string>,
+  materialId: string
 ): ReadonlySet<string> {
-    const next = new Set(current);
-    next.add(materialId);
-    return next;
+  const next = new Set(current);
+  next.add(materialId);
+  return next;
 }
 
 /**
@@ -312,43 +310,38 @@ export function applyRequestedMaterial(
  * @returns The immutable view-model for SummaryPanel
  */
 export function buildSummaryViewModel(
-    summary: CaseSummaryDto,
-    lastRequestMaterialIds: ReadonlySet<string>,
-    knownMaterials: readonly DemoMaterial[],
+  summary: CaseSummaryDto,
+  lastRequestMaterialIds: ReadonlySet<string>,
+  knownMaterials: readonly DemoMaterial[]
 ): SummaryViewModel {
-    const contentById = new Map(knownMaterials.map((m) => [m.materialId, m.content]));
+  const contentById = new Map(knownMaterials.map((m) => [m.materialId, m.content]));
 
-    const factBlocks: FactBlock[] = summary.facts.map((entry) => ({
-        fact: entry.fact,
-        sourceId: entry.sourceId,
-        sourceKnown: lastRequestMaterialIds.has(entry.sourceId),
-        sourceContent: contentById.get(entry.sourceId) ?? '',
-    }));
+  const factBlocks: FactBlock[] = summary.facts.map((entry) => ({
+    fact: entry.fact,
+    sourceId: entry.sourceId,
+    sourceKnown: lastRequestMaterialIds.has(entry.sourceId),
+    sourceContent: contentById.get(entry.sourceId) ?? '',
+  }));
 
-    const unconfirmedBlocks: UnconfirmedBlock[] = summary.unconfirmed.map(
-        (entry, index) => ({
-            fact: entry.fact,
-            reason: entry.reason,
-            requested:
-                index < summary.requested.length
-                    ? summary.requested[index]
-                    : null,
-        }),
-    );
+  const unconfirmedBlocks: UnconfirmedBlock[] = summary.unconfirmed.map((entry, index) => ({
+    fact: entry.fact,
+    reason: entry.reason,
+    requested: index < summary.requested.length ? summary.requested[index] : null,
+  }));
 
-    const requestedBlocks: RequestedBlock[] = summary.requested.map((entry) => ({
-        materialId: entry.materialId,
-        materialTitle: entry.materialTitle,
-        why: entry.why,
-        alreadySelected: lastRequestMaterialIds.has(entry.materialId),
-    }));
+  const requestedBlocks: RequestedBlock[] = summary.requested.map((entry) => ({
+    materialId: entry.materialId,
+    materialTitle: entry.materialTitle,
+    why: entry.why,
+    alreadySelected: lastRequestMaterialIds.has(entry.materialId),
+  }));
 
-    return {
-        factBlocks,
-        unconfirmedBlocks,
-        requestedBlocks,
-        requiresApproval: summary.unconfirmed.length > 0,
-    };
+  return {
+    factBlocks,
+    unconfirmedBlocks,
+    requestedBlocks,
+    requiresApproval: summary.unconfirmed.length > 0,
+  };
 }
 
 /**
@@ -369,94 +362,94 @@ export function buildSummaryViewModel(
  * @returns Ordered feed lines for ConsoleFeed
  */
 export function buildFeedLines(
-    state: WorkspaceState,
-    _phase: ConsolePhase,
-    request: CaseReviewRequestDto | null,
-    summary: CaseSummaryDto | null,
+  state: WorkspaceState,
+  _phase: ConsolePhase,
+  request: CaseReviewRequestDto | null,
+  summary: CaseSummaryDto | null
 ): FeedLine[] {
-    if (request === null) {
-        return [];
-    }
+  if (request === null) {
+    return [];
+  }
 
-    const time = summary?.timestamp ?? '';
-    const lines: FeedLine[] = [
-        {
-            kind: FeedEventKind.Request,
-            time,
-            tokens: [
-                { text: 'request', kind: FeedTokenKind.Key },
-                { text: `→ ${request.caseId} · ${request.message}`, kind: FeedTokenKind.Value },
-            ],
-        },
-        {
-            kind: FeedEventKind.Context,
-            time,
-            tokens: [
-                { text: 'context in', kind: FeedTokenKind.Key },
-                ...request.materialIds.map((id) => ({
-                    text: id,
-                    kind: FeedTokenKind.Chip,
-                })),
-            ],
-        },
-        {
-            kind: FeedEventKind.Policy,
-            time,
-            tokens: [
-                { text: 'policy', kind: FeedTokenKind.Key },
-                { text: 'strict', kind: FeedTokenKind.Value },
-            ],
-        },
-        {
-            kind: FeedEventKind.Agent,
-            time,
-            tokens: [
-                { text: 'agent', kind: FeedTokenKind.Key },
-                { text: 'executing', kind: FeedTokenKind.Value },
-            ],
-        },
-        {
-            kind: FeedEventKind.Agent,
-            time,
-            tokens: [
-                { text: 'guard', kind: FeedTokenKind.Key },
-                { text: 'active', kind: FeedTokenKind.Ok },
-            ],
-        },
-    ];
+  const time = summary?.timestamp ?? '';
+  const lines: FeedLine[] = [
+    {
+      kind: FeedEventKind.Request,
+      time,
+      tokens: [
+        { text: 'request', kind: FeedTokenKind.Key },
+        { text: `→ ${request.caseId} · ${request.message}`, kind: FeedTokenKind.Value },
+      ],
+    },
+    {
+      kind: FeedEventKind.Context,
+      time,
+      tokens: [
+        { text: 'context in', kind: FeedTokenKind.Key },
+        ...request.materialIds.map((id) => ({
+          text: id,
+          kind: FeedTokenKind.Chip,
+        })),
+      ],
+    },
+    {
+      kind: FeedEventKind.Policy,
+      time,
+      tokens: [
+        { text: 'policy', kind: FeedTokenKind.Key },
+        { text: 'strict', kind: FeedTokenKind.Value },
+      ],
+    },
+    {
+      kind: FeedEventKind.Agent,
+      time,
+      tokens: [
+        { text: 'agent', kind: FeedTokenKind.Key },
+        { text: 'executing', kind: FeedTokenKind.Value },
+      ],
+    },
+    {
+      kind: FeedEventKind.Agent,
+      time,
+      tokens: [
+        { text: 'guard', kind: FeedTokenKind.Key },
+        { text: 'active', kind: FeedTokenKind.Ok },
+      ],
+    },
+  ];
 
-    if (summary !== null && summary.unconfirmed.length > 0) {
-        lines.push({
-            kind: FeedEventKind.Agent,
-            time,
-            tokens: [
-                { text: 'human', kind: FeedTokenKind.Key },
-                { text: 'required', kind: FeedTokenKind.Warn },
-            ],
-        });
-    }
+  if (summary !== null && summary.unconfirmed.length > 0) {
+    lines.push({
+      kind: FeedEventKind.Agent,
+      time,
+      tokens: [
+        { text: 'human', kind: FeedTokenKind.Key },
+        { text: 'required', kind: FeedTokenKind.Warn },
+      ],
+    });
+  }
 
-    if (state === WorkspaceState.Success) {
-        lines.push({
-            kind: FeedEventKind.Summary,
-            time,
-            tokens: [
-                { text: 'summary', kind: FeedTokenKind.Key },
-                { text: 'ready', kind: FeedTokenKind.Ok },
-            ],
-        });
-    } else if (state === WorkspaceState.Error) {
-        lines.push({
-            kind: FeedEventKind.Error,
-            time,
-            tokens: [
-                { text: 'request', kind: FeedTokenKind.Key },
-                { text: 'failed', kind: FeedTokenKind.Denied },
-            ],
-        });
-    }
+  if (state === WorkspaceState.Success) {
+    lines.push({
+      kind: FeedEventKind.Summary,
+      time,
+      tokens: [
+        { text: 'summary', kind: FeedTokenKind.Key },
+        { text: 'ready', kind: FeedTokenKind.Ok },
+      ],
+    });
+  } else if (state === WorkspaceState.Error) {
+    lines.push({
+      kind: FeedEventKind.Error,
+      time,
+      tokens: [
+        { text: 'request', kind: FeedTokenKind.Key },
+        { text: 'failed', kind: FeedTokenKind.Denied },
+      ],
+    });
+  }
 
-    return lines;
+  return lines;
 }
 
 /**
@@ -474,37 +467,34 @@ export function buildFeedLines(
  * @param event - Dispatched event
  * @returns The next state
  */
-export function reduceWorkspaceState(
-    state: WorkspaceState,
-    event: WorkspaceEvent,
-): WorkspaceState {
-    switch (event.kind) {
-        case WorkspaceEventKind.Launch:
-            if (state === WorkspaceState.Idle || state === WorkspaceState.Running) {
-                return WorkspaceState.Running;
-            }
-            return state;
+export function reduceWorkspaceState(state: WorkspaceState, event: WorkspaceEvent): WorkspaceState {
+  switch (event.kind) {
+    case WorkspaceEventKind.Launch:
+      if (state === WorkspaceState.Idle || state === WorkspaceState.Running) {
+        return WorkspaceState.Running;
+      }
+      return state;
 
-        case WorkspaceEventKind.Resolved:
-            if (state === WorkspaceState.Running) {
-                return WorkspaceState.Success;
-            }
-            return state;
+    case WorkspaceEventKind.Resolved:
+      if (state === WorkspaceState.Running) {
+        return WorkspaceState.Success;
+      }
+      return state;
 
-        case WorkspaceEventKind.Rejected:
-        case WorkspaceEventKind.Failed:
-            if (state === WorkspaceState.Running) {
-                return WorkspaceState.Error;
-            }
-            return state;
+    case WorkspaceEventKind.Rejected:
+    case WorkspaceEventKind.Failed:
+      if (state === WorkspaceState.Running) {
+        return WorkspaceState.Error;
+      }
+      return state;
 
-        case WorkspaceEventKind.Reset:
-            if (state === WorkspaceState.Success || state === WorkspaceState.Error) {
-                return WorkspaceState.Idle;
-            }
-            return state;
+    case WorkspaceEventKind.Reset:
+      if (state === WorkspaceState.Success || state === WorkspaceState.Error) {
+        return WorkspaceState.Idle;
+      }
+      return state;
 
-        default:
-            return state;
-    }
+    default:
+      return state;
+  }
 }

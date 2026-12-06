@@ -23,26 +23,26 @@ import ConsolePage from './pages/ConsolePage';
  *  - `/console` — Boundary Console (capsule-case-review-ui spec)
  */
 export const routes = [
-    {
+  {
+    path: '/',
+    id: 'root',
+    Component: () => (
+      <>
+        <RuntimeHeadManager />
+        <Outlet />
+      </>
+    ),
+    children: [
+      {
         path: '/',
-        id: 'root',
-        Component: () => (
-            <>
-                <RuntimeHeadManager />
-                <Outlet />
-            </>
-        ),
-        children: [
-            {
-                path: '/',
-                id: 'home',
-                Component: HomePage,
-            },
-            {
-                path: '/console',
-                id: 'console',
-                Component: ConsolePage,
-            },
-        ],
-    },
+        id: 'home',
+        Component: HomePage,
+      },
+      {
+        path: '/console',
+        id: 'console',
+        Component: ConsolePage,
+      },
+    ],
+  },
 ];
