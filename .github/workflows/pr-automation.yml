@@ -4,8 +4,8 @@ on:
   pull_request:
     types:
       - opened
-      - edited # PR title was changed.
-      - synchronize # New commits pushed to the PR branch.
+      - edited
+      - synchronize
       - reopened
       - ready_for_review
 
@@ -17,10 +17,12 @@ jobs:
   # ─────────────────────────────────────────────────────────────────
   # JOB: Conventional Commit Title Check
   # Validates the PR title against the Conventional Commits standard.
-  # Uses amannn/action-semantic-pull-request which reads the title from
-  # the GitHub event payload — no checkout or install required.
-  # Allowed types: feat, fix, docs, style, refactor, perf, test,
-  #                chore, ci, build, revert.
+  #
+  # Design: amannn/action-semantic-pull-request reads the title from
+  # the GitHub event payload directly — no checkout required.
+  # wip is intentionally omitted: it sets the check to "pending" state
+  # which causes the job to report failure even when validation passes,
+  # unless the PR title contains "[WIP]". This is not needed here.
   # ─────────────────────────────────────────────────────────────────
   check-pr-title:
     name: "Check PR Title (Conventional Commits)"
@@ -58,7 +60,6 @@ jobs:
             deps
             config
           requireScope: false
-          wip: true
 
       - name: Comment on invalid title
         if: always() && steps.validate-title.outputs.error_message != null
@@ -77,9 +78,9 @@ jobs:
 
             ### Examples:
             - `feat(auth): add OAuth2 login`
-            - `fix(ui): Resolve button alignment on mobile`
-            - `chore(deps): Update eslint to v9`
-            - `docs: Update README with deployment steps`
+            - `fix(ui): resolve button alignment on mobile`
+            - `chore(deps): update eslint to v9`
+            - `docs: update README with deployment steps`
 
             ### Allowed types:
             `feat` · `fix` · `docs` · `style` · `refactor` · `perf` · `test` · `chore` · `ci` · `build` · `revert`
@@ -93,18 +94,13 @@ jobs:
 
   # ─────────────────────────────────────────────────────────────────
   # JOB: Auto Labeling
-  # Applies labels based on changed files using .github/labeler.yml.
+  # Applies labels to the PR based on which files changed.
   #
-  # Design: actions/labeler reads configuration from the runner filesystem.
-  # Without checkout the runner directory is empty, so the action falls back
-  # to fetching the file via the GitHub API — which is slow and unreliable.
-  # The fix: checkout the base branch (sparse, no LFS, depth=1) so that
-  # .github/labeler.yml is present on disk before labeler runs.
-  #
-  # Trigger: pull_request_target runs off the base branch, which gives the
-  # GITHUB_TOKEN write access even for PRs from forks. The checkout here
-  # explicitly pins to the base branch ref — it never checks out PR code,
-  # so there is no risk of running untrusted code with elevated permissions.
+  # Design: actions/labeler@v5 requires labeler.yml on the runner
+  # filesystem. The fix is a full checkout (not sparse) using the
+  # merge commit that GitHub creates for pull_request events — this
+  # guarantees .github/labeler.yml is present regardless of branch
+  # history. depth=1 keeps the clone minimal.
   # ─────────────────────────────────────────────────────────────────
   auto-label:
     name: "Auto Label PR"
@@ -116,36 +112,25 @@ jobs:
       pull-requests: write
 
     steps:
-      # Checkout the base branch only to make .github/labeler.yml available
-      # on the runner filesystem. sparse-checkout limits the clone to exactly
-      # the one file needed — no source code is fetched.
-      - name: Checkout base branch (sparse — config file only)
+      - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          ref: ${{ github.base_ref }}
-          sparse-checkout: |
-            .github/labeler.yml
-          sparse-checkout-cone-mode: false
 
       - name: Apply labels based on changed files
         uses: actions/labeler@v5
         with:
           repo-token: ${{ secrets.GITHUB_TOKEN }}
           configuration-path: .github/labeler.yml
-          # Remove a label when none of its matched files are changed anymore.
           sync-labels: true
 
   # ─────────────────────────────────────────────────────────────────
   # JOB: PR Status Comment
-  # Posts a sticky comment with the current CI status after every push.
-  # Uses actions/github-script which calls the REST API directly —
-  # no checkout or install required.
+  # Posts a sticky status comment after every push to the PR branch.
+  # Uses actions/github-script (REST API only — no checkout needed).
   # ─────────────────────────────────────────────────────────────────
   pr-status-comment:
     name: "PR Status Comment"
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    # Skips draft PRs to avoid noise during early work-in-progress.
     if: github.event.pull_request.draft == false
 
     permissions:
@@ -209,15 +194,12 @@ jobs:
 
   # ─────────────────────────────────────────────────────────────────
   # JOB: Auto Delete Branch
-  # Deletes the head branch after a PR is merged via the REST API.
-  # Protected branches (main, master, develop, release) are never
-  # deleted. Activate the native "Auto-delete head branches" repository
-  # setting as an alternative if branch protection is not needed here.
+  # Deletes the head branch after a PR is merged.
+  # Protected branches (main, master, develop, release) are skipped.
   # ─────────────────────────────────────────────────────────────────
   auto-delete-branch:
     name: "Auto Delete Merged Branch"
     runs-on: ubuntu-latest
-    # Runs only when a PR is closed via merge, not via "Close without merging".
     if: >
       github.event_name == 'pull_request' &&
       github.event.action == 'closed' &&
