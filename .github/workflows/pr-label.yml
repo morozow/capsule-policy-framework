@@ -35,7 +35,7 @@ jobs:
       # Checkout the base branch to make .github/labeler.yml available on
       # the runner filesystem. This explicitly does NOT checkout PR head code.
       - name: Checkout base branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.base.ref }}
 
