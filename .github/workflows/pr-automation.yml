@@ -17,7 +17,10 @@ jobs:
   # ─────────────────────────────────────────────────────────────────
   # JOB: Conventional Commit Title Check
   # Validates the PR title against the Conventional Commits standard.
-  # Allowed types: feat, fix, docs, style, refactor, perf, test, chore, ci, build, revert.
+  # Uses amannn/action-semantic-pull-request which reads the title from
+  # the GitHub event payload — no checkout or install required.
+  # Allowed types: feat, fix, docs, style, refactor, perf, test,
+  #                chore, ci, build, revert.
   # ─────────────────────────────────────────────────────────────────
   check-pr-title:
     name: "Check PR Title (Conventional Commits)"
@@ -34,7 +37,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          # Allowed commit types.
           types: |
             feat
             fix
@@ -47,7 +49,6 @@ jobs:
             ci
             build
             revert
-          # Allowed scopes. Leave empty to allow any scope.
           scopes: |
             ui
             api
@@ -56,9 +57,7 @@ jobs:
             infra
             deps
             config
-          # Scope is optional.
           requireScope: false
-          # Disallow titles with a breaking-change marker and no body description.
           wip: true
           # Subject must start with a lowercase letter.
           subjectPattern: ^(?![A-Z]).+$
@@ -99,8 +98,9 @@ jobs:
 
   # ─────────────────────────────────────────────────────────────────
   # JOB: Auto Labeling
-  # Automatically applies labels based on the files changed in the PR.
-  # Label rules are defined in .github/labeler.yml.
+  # Applies labels based on changed files using .github/labeler.yml.
+  # Uses actions/labeler which reads the diff via the GitHub API —
+  # no checkout or install required.
   # ─────────────────────────────────────────────────────────────────
   auto-label:
     name: "Auto Label PR"
@@ -116,20 +116,21 @@ jobs:
         uses: actions/labeler@v5
         with:
           repo-token: ${{ secrets.GITHUB_TOKEN }}
-          # Path to the labeling rules configuration file.
           configuration-path: .github/labeler.yml
-          sync-labels: true # Remove labels when the matched files are no longer changed.
+          # Remove a label when none of its matched files are changed anymore.
+          sync-labels: true
 
   # ─────────────────────────────────────────────────────────────────
   # JOB: PR Status Comment
-  # Posts a sticky comment with the current build, test, and coverage
-  # status after every push to the PR branch.
+  # Posts a sticky comment with the current CI status after every push.
+  # Uses actions/github-script which calls the REST API directly —
+  # no checkout or install required.
   # ─────────────────────────────────────────────────────────────────
   pr-status-comment:
     name: "PR Status Comment"
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    # Skips draft PRs.
+    # Skips draft PRs to avoid noise during early work-in-progress.
     if: github.event.pull_request.draft == false
 
     permissions:
@@ -161,16 +162,14 @@ jobs:
               `> _This comment updates automatically on each push._`
             ].join('\n');
 
-            const { createOrUpdate } = await import('https://esm.sh/marocchino__sticky-pull-request-comment@2');
+            const marker = '<!-- pr-status-comment -->';
 
-            // Use the standard GitHub API to manage the sticky comment.
             const comments = await github.rest.issues.listComments({
               owner: context.repo.owner,
               repo: context.repo.repo,
               issue_number: context.issue.number
             });
 
-            const marker = '<!-- pr-status-comment -->';
             const existing = comments.data.find(c =>
               c.body.includes(marker) && c.user.type === 'Bot'
             );
@@ -195,13 +194,15 @@ jobs:
 
   # ─────────────────────────────────────────────────────────────────
   # JOB: Auto Delete Branch
-  # Deletes the head branch after a PR is merged.
-  # Can be replaced by the native "Auto-delete head branches" repository setting.
+  # Deletes the head branch after a PR is merged via the REST API.
+  # Protected branches (main, master, develop, release) are never
+  # deleted. Activate the native "Auto-delete head branches" repository
+  # setting as an alternative if branch protection is not needed here.
   # ─────────────────────────────────────────────────────────────────
   auto-delete-branch:
     name: "Auto Delete Merged Branch"
     runs-on: ubuntu-latest
-    # Runs only when a PR is closed via merge.
+    # Runs only when a PR is closed via merge, not via "Close without merging".
     if: >
       github.event_name == 'pull_request' &&
       github.event.action == 'closed' &&
@@ -217,7 +218,6 @@ jobs:
         with:
           script: |
             const branch = context.payload.pull_request.head.ref;
-            // Protected branches are never deleted.
             const protected_branches = ['main', 'master', 'develop', 'release'];
 
             if (protected_branches.includes(branch)) {

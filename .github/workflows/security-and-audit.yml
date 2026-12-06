@@ -11,16 +11,12 @@ on:
       - "package.json"
       - "package-lock.json"
       - "yarn.lock"
-      - "pnpm-lock.yaml"
-      - "bun.lockb"
 
   pull_request:
     paths:
       - "package.json"
       - "package-lock.json"
       - "yarn.lock"
-      - "pnpm-lock.yaml"
-      - "bun.lockb"
 
   # Manual trigger for unscheduled audits.
   workflow_dispatch:
@@ -35,8 +31,9 @@ env:
 jobs:
   # ─────────────────────────────────────────────────────────────────
   # JOB: npm audit
-  # Scans dependencies for known vulnerabilities.
-  # --audit-level=high: high and critical severities cause a failure.
+  # Scans all installed dependencies for known CVEs.
+  # --audit-level=high: exits non-zero for high and critical findings.
+  # The full JSON report is always uploaded as an artifact for review.
   # ─────────────────────────────────────────────────────────────────
   npm-audit:
     name: "npm audit"
@@ -74,7 +71,8 @@ jobs:
   # ─────────────────────────────────────────────────────────────────
   # JOB: CodeQL Analysis
   # Static application security testing (SAST) via GitHub CodeQL.
-  # Supported languages: javascript, typescript.
+  # Uses the javascript-typescript language pack which covers both
+  # .js/.ts and .jsx/.tsx files in the src/ directory.
   # ─────────────────────────────────────────────────────────────────
   codeql:
     name: "CodeQL Analysis"
@@ -84,7 +82,7 @@ jobs:
     permissions:
       actions: read
       contents: read
-      security-events: write # Required to write results to the Security tab.
+      security-events: write # Required to publish results to the Security tab.
 
     strategy:
       fail-fast: false
@@ -112,8 +110,10 @@ jobs:
         run: npm ci --prefer-offline
 
       - name: Build project for CodeQL
+        # script: "runtime build" — output lands in out/dist/
+        # continue-on-error: build failure is non-fatal for static analysis.
         run: npm run build
-        continue-on-error: true # Build failure is non-fatal for the analysis.
+        continue-on-error: true
         env:
           NODE_ENV: production
 
@@ -124,8 +124,8 @@ jobs:
 
   # ─────────────────────────────────────────────────────────────────
   # JOB: Dependency Review
-  # Checks new dependencies introduced in a PR for licenses and vulnerabilities.
-  # Runs only on pull requests.
+  # Checks new dependencies introduced in a PR for license compliance
+  # and known vulnerabilities. Runs only on pull requests.
   # ─────────────────────────────────────────────────────────────────
   dependency-review:
     name: "Dependency Review"
@@ -146,13 +146,15 @@ jobs:
         with:
           # Denied SPDX licenses. Adjust to fit project requirements.
           deny-licenses: GPL-2.0, GPL-3.0, AGPL-3.0
-          # Fail the job when vulnerabilities of high or critical severity are found.
+          # Fail the job on high or critical severity vulnerabilities.
           fail-on-severity: high
           comment-summary-in-pr: on-failure
 
   # ─────────────────────────────────────────────────────────────────
   # JOB: Security Summary
-  # Aggregates results and opens a tracking issue when problems are found.
+  # Runs only on the scheduled trigger. Opens a tracking issue if
+  # any audit or analysis job failed, deduplicating by title so only
+  # one open issue per weekly run exists at a time.
   # ─────────────────────────────────────────────────────────────────
   security-summary:
     name: "Security Summary"

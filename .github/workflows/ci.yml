@@ -20,13 +20,15 @@ concurrency:
 
 env:
   NODE_VERSION: "20.x"
-  # Dependency cache path. Shared across multiple jobs.
-  CACHE_DEPENDENCY_PATH: "**/package-lock.json"
+  # Points to yarn.lock — the active lock file for this project.
+  CACHE_DEPENDENCY_PATH: "yarn.lock"
 
 jobs:
   # ─────────────────────────────────────────────────────────────────
   # JOB: Lint & Format
-  # Checks code style via ESLint and formatting via Prettier.
+  # Runs ESLint over src/ and verifies Prettier formatting.
+  # Both tools are installed as devDependencies and invoked via
+  # the npm scripts defined in package.json: lint, format:check.
   # ─────────────────────────────────────────────────────────────────
   lint:
     name: "Lint & Format"
@@ -48,14 +50,17 @@ jobs:
         run: npm ci --prefer-offline
 
       - name: Run ESLint
+        # script: "eslint src/ --ext .ts,.tsx"
         run: npm run lint
 
       - name: Run Prettier check
+        # script: "prettier --check \"src/**/*.{ts,tsx}\""
         run: npm run format:check
 
   # ─────────────────────────────────────────────────────────────────
   # JOB: Typecheck
   # Runs the TypeScript compiler in type-check mode (no emit).
+  # script: "tsc --noEmit"
   # ─────────────────────────────────────────────────────────────────
   typecheck:
     name: "Typecheck"
@@ -77,12 +82,14 @@ jobs:
         run: npm ci --prefer-offline
 
       - name: Run TypeScript type check
+        # script: "tsc --noEmit"
         run: npm run typecheck
 
   # ─────────────────────────────────────────────────────────────────
   # JOB: Tests
-  # Runs unit and integration tests and collects a coverage report.
-  # The coverage artifact is uploaded to GitHub Artifacts and Codecov.
+  # Runs Vitest with the v8 coverage provider.
+  # script: "vitest run --coverage"
+  # Output: coverage/ directory containing lcov.info and json reports.
   # ─────────────────────────────────────────────────────────────────
   tests:
     name: "Tests"
@@ -104,6 +111,7 @@ jobs:
         run: npm ci --prefer-offline
 
       - name: Run tests with coverage
+        # script: "vitest run --coverage"
         run: npm run test:coverage
         env:
           CI: true
@@ -118,7 +126,7 @@ jobs:
 
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v5
-        # Runs only when the CODECOV_TOKEN secret is configured.
+        # Runs only when CODECOV_ENABLED variable is set to 'true'.
         if: ${{ vars.CODECOV_ENABLED == 'true' }}
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
@@ -129,6 +137,7 @@ jobs:
   # ─────────────────────────────────────────────────────────────────
   # JOB: Build
   # Verifies that the production build completes without errors.
+  # script: "runtime build" — produces out/dist/src/index.js
   # ─────────────────────────────────────────────────────────────────
   build:
     name: "Build"
@@ -150,6 +159,7 @@ jobs:
         run: npm ci --prefer-offline
 
       - name: Build project
+        # script: "runtime build" — output lands in out/dist/
         run: npm run build
         env:
           NODE_ENV: production
@@ -158,8 +168,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: build-output
-          # Update this path if the output directory differs (dist, out, build).
-          path: dist/
+          # Build output directory for this project is out/dist/
+          path: out/dist/
           retention-days: 1
 
   # ─────────────────────────────────────────────────────────────────

@@ -20,10 +20,10 @@ concurrency:
 
 env:
   NODE_VERSION: "20.x"
-  CACHE_DEPENDENCY_PATH: "**/package-lock.json"
+  CACHE_DEPENDENCY_PATH: "yarn.lock"
   # AWS region. Can be overridden via repository Variables.
   AWS_REGION: ${{ vars.AWS_REGION || 'us-east-1' }}
-  # Docker image name. Derived from the repository name.
+  # Docker image name derived from the repository name.
   IMAGE_NAME: ${{ github.repository }}
 
 jobs:
@@ -51,7 +51,10 @@ jobs:
 
   # ─────────────────────────────────────────────────────────────────
   # JOB: Build & Push Docker Image
-  # Builds the Docker image and publishes it to GitHub Container Registry.
+  # Builds the Dockerfile at the repository root and pushes the image
+  # to GitHub Container Registry (ghcr.io).
+  # The Dockerfile is a two-stage build: builder (npm ci + runtime build)
+  # then runtime (production deps only, serves out/dist/src/index.js).
   # ─────────────────────────────────────────────────────────────────
   docker-build-push:
     name: "Docker Build & Push"
@@ -62,7 +65,7 @@ jobs:
 
     permissions:
       contents: read
-      packages: write # Required to write to GHCR.
+      packages: write # Required to push to GHCR.
 
     outputs:
       image_tag: ${{ steps.meta.outputs.tags }}
@@ -111,14 +114,15 @@ jobs:
 
   # ─────────────────────────────────────────────────────────────────
   # JOB: Deploy to AWS ECS
-  # Updates the Task Definition and deploys a new revision to ECS.
+  # Updates the ECS Task Definition with the new image digest and
+  # waits for the service to reach a stable state.
+  # Enable by setting repository Variable: DEPLOY_TARGET=aws
   # ─────────────────────────────────────────────────────────────────
   deploy-aws:
     name: "Deploy to AWS ECS"
     runs-on: ubuntu-latest
     needs: docker-build-push
     timeout-minutes: 20
-    # Enable this deployment path by setting Variable DEPLOY_TARGET=aws.
     if: vars.DEPLOY_TARGET == 'aws'
 
     environment:
@@ -166,7 +170,9 @@ jobs:
 
   # ─────────────────────────────────────────────────────────────────
   # JOB: Deploy to GitHub Pages
-  # Publishes the static build to GitHub Pages (gh-pages branch).
+  # Builds the static bundle via "npm run build" (runtime build),
+  # then publishes out/dist/ to GitHub Pages.
+  # Enable by setting repository Variable: DEPLOY_TARGET=github-pages
   # ─────────────────────────────────────────────────────────────────
   deploy-pages:
     name: "Deploy to GitHub Pages"
@@ -178,7 +184,7 @@ jobs:
     timeout-minutes: 15
 
     permissions:
-      contents: write # Required to write to the gh-pages branch.
+      contents: write
       pages: write
       id-token: write
 
@@ -201,11 +207,10 @@ jobs:
         run: npm ci --prefer-offline
 
       - name: Build static site
+        # script: "runtime build" — output lands in out/dist/
         run: npm run build
         env:
           NODE_ENV: production
-          # Base URL for GitHub Pages (/<repo-name>/).
-          PUBLIC_URL: /${{ github.event.repository.name }}
 
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
@@ -213,7 +218,8 @@ jobs:
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: dist/
+          # Build output directory for this project.
+          path: out/dist/
 
       - name: Deploy to GitHub Pages
         id: deploy
@@ -221,12 +227,12 @@ jobs:
 
   # ─────────────────────────────────────────────────────────────────
   # JOB: Healthcheck / Smoke Test
-  # Verifies that the deployed service is reachable after deployment.
+  # Polls APP_URL/HEALTH_CHECK_PATH up to 5 times with 10 s intervals.
+  # Runs after any successful deployment regardless of which target ran.
   # ─────────────────────────────────────────────────────────────────
   healthcheck:
     name: "Healthcheck & Smoke Test"
     runs-on: ubuntu-latest
-    # Runs after any deployment job, as long as at least one succeeded.
     needs: [deploy-aws, deploy-pages]
     if: >
       always() &&

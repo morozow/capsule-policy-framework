@@ -7,6 +7,7 @@ import { defineConfig } from "vitest/config";
  *   existing property tests for handlers.
  * - globals: true: allows describe/it/expect usage without per-file imports.
  * - Setup file registers @testing-library/jest-dom matchers.
+ * - coverage: v8 provider writes lcov + json reports to coverage/.
  */
 export default defineConfig({
   test: {
@@ -20,5 +21,17 @@ export default defineConfig({
     // which only resolves inside Jest). Vitest owns the new UI-spec tests.
     include: ["src/**/*.{test,spec}.{ts,tsx}"],
     exclude: ["node_modules/**", "src/handlers/__tests__/**"],
+    coverage: {
+      provider: "v8",
+      reporter: ["text", "lcov", "json"],
+      reportsDirectory: "coverage",
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: [
+        "src/**/*.d.ts",
+        "src/**/__tests__/**",
+        "src/test/**",
+        "node_modules/**",
+      ],
+    },
   },
 });

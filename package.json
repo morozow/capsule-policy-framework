@@ -13,7 +13,13 @@
         "doctor": "runtime doctor",
         "info": "runtime info",
         "test": "vitest run",
-        "test:e2e": "playwright test"
+        "test:coverage": "vitest run --coverage",
+        "test:e2e": "playwright test",
+        "lint": "eslint src/ --ext .ts,.tsx",
+        "lint:fix": "eslint src/ --ext .ts,.tsx --fix",
+        "format": "prettier --write \"src/**/*.{ts,tsx}\"",
+        "format:check": "prettier --check \"src/**/*.{ts,tsx}\"",
+        "typecheck": "tsc --noEmit"
     },
     "dependencies": {
         "@aws-sdk/client-bedrock-runtime": "^3.700.0",
@@ -31,8 +37,8 @@
         "react-router": "^7.0.0"
     },
     "devDependencies": {
-        "@playwright/test": "^1.52.0",
         "@jest/globals": "^30.5.2",
+        "@playwright/test": "^1.52.0",
         "@testing-library/dom": "^10.4.2",
         "@testing-library/jest-dom": "^8.0.0",
         "@testing-library/react": "^16.3.3",
@@ -41,11 +47,18 @@
         "@types/node": "^22.0.0",
         "@types/react": "^19.0.0",
         "@types/react-dom": "^19.0.0",
+        "@typescript-eslint/eslint-plugin": "^7.18.0",
+        "@typescript-eslint/parser": "^7.18.0",
+        "@vitest/coverage-v8": "^5.1.2",
         "aws-cdk-lib": "^2.170.0",
         "constructs": "^10.4.0",
+        "eslint": "^8.57.1",
+        "eslint-plugin-react": "^7.37.5",
+        "eslint-plugin-react-hooks": "^4.6.2",
         "fast-check": "^4.11.0",
         "jest": "^30.5.2",
         "jsdom": "^31.0.1",
+        "prettier": "^3.10.2",
         "ts-jest": "^29.4.15",
         "tsx": "^4.0.0",
         "typescript": "^5.8.0",
