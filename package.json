@@ -52,7 +52,7 @@
         "@vitest/coverage-v8": "^5.1.2",
         "aws-cdk-lib": "^2.170.0",
         "constructs": "^10.4.0",
-        "eslint": "^8.57.1",
+        "eslint": "^10.16.0",
         "eslint-plugin-react": "^7.37.5",
         "eslint-plugin-react-hooks": "^4.6.2",
         "fast-check": "^4.11.0",
