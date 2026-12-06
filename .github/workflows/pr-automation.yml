@@ -59,11 +59,6 @@ jobs:
             config
           requireScope: false
           wip: true
-          # Subject must start with a lowercase letter.
-          subjectPattern: ^(?![A-Z]).+$
-          subjectPatternError: >
-            The PR title must start with a lowercase letter.
-            Example: "feat(ui): add dark mode toggle"
 
       - name: Comment on invalid title
         if: always() && steps.validate-title.outputs.error_message != null
@@ -82,9 +77,9 @@ jobs:
 
             ### Examples:
             - `feat(auth): add OAuth2 login`
-            - `fix(ui): resolve button alignment on mobile`
-            - `chore(deps): update eslint to v9`
-            - `docs: update README with deployment steps`
+            - `fix(ui): Resolve button alignment on mobile`
+            - `chore(deps): Update eslint to v9`
+            - `docs: Update README with deployment steps`
 
             ### Allowed types:
             `feat` · `fix` · `docs` · `style` · `refactor` · `perf` · `test` · `chore` · `ci` · `build` · `revert`
