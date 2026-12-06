@@ -29,7 +29,7 @@
         "@emotion/react": "^11.14.0",
         "@emotion/styled": "^11.14.0",
         "@mui/material": "^7.3.0",
-        "@opensearch-project/opensearch": "^2.13.0",
+        "@opensearch-project/opensearch": "^3.10.0",
         "@worktif/runtime": "^0.6.0-rc.5",
         "aws-sdk": "file:stubs/aws-sdk",
         "react": "^19.0.0",
