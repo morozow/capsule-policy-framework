@@ -1,0 +1,278 @@
+name: CD
+
+on:
+  # Trigger 1: CI workflow completes successfully on the main branch.
+  workflow_run:
+    workflows: ["CI"]
+    branches: [main]
+    types: [completed]
+
+  # Trigger 2: a release tag is published (v1.0.0, v2.3.1-beta, etc.).
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+      - "v[0-9]+.[0-9]+.[0-9]+-*"
+
+# Ensures only one active deployment at a time; a newer run supersedes the current one.
+concurrency:
+  group: cd-production
+  cancel-in-progress: false # A deployment must never be interrupted mid-flight.
+
+env:
+  NODE_VERSION: "20.x"
+  CACHE_DEPENDENCY_PATH: "**/package-lock.json"
+  # AWS region. Can be overridden via repository Variables.
+  AWS_REGION: ${{ vars.AWS_REGION || 'us-east-1' }}
+  # Docker image name. Derived from the repository name.
+  IMAGE_NAME: ${{ github.repository }}
+
+jobs:
+  # ─────────────────────────────────────────────────────────────────
+  # JOB: Guard
+  # Verifies that the triggering workflow_run concluded successfully.
+  # Skipped for direct tag pushes (condition always passes).
+  # ─────────────────────────────────────────────────────────────────
+  guard:
+    name: "Deployment Guard"
+    runs-on: ubuntu-latest
+    if: >
+      github.event_name == 'push' ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success')
+    outputs:
+      should_deploy: ${{ steps.check.outputs.should_deploy }}
+
+    steps:
+      - name: Confirm deploy is authorized
+        id: check
+        run: |
+          echo "should_deploy=true" >> "$GITHUB_OUTPUT"
+          echo "Deployment authorized. Trigger: ${{ github.event_name }}"
+
+  # ─────────────────────────────────────────────────────────────────
+  # JOB: Build & Push Docker Image
+  # Builds the Docker image and publishes it to GitHub Container Registry.
+  # ─────────────────────────────────────────────────────────────────
+  docker-build-push:
+    name: "Docker Build & Push"
+    runs-on: ubuntu-latest
+    needs: guard
+    if: needs.guard.outputs.should_deploy == 'true'
+    timeout-minutes: 20
+
+    permissions:
+      contents: read
+      packages: write # Required to write to GHCR.
+
+    outputs:
+      image_tag: ${{ steps.meta.outputs.tags }}
+      image_digest: ${{ steps.push.outputs.digest }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract Docker metadata (tags, labels)
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ env.IMAGE_NAME }}
+          tags: |
+            type=ref,event=branch
+            type=ref,event=tag
+            type=sha,prefix=sha-,format=short
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+
+      - name: Build and push Docker image
+        id: push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          # Cache Docker layers via GitHub Actions cache.
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          build-args: |
+            NODE_ENV=production
+            BUILD_DATE=${{ github.event.head_commit.timestamp }}
+            GIT_SHA=${{ github.sha }}
+
+  # ─────────────────────────────────────────────────────────────────
+  # JOB: Deploy to AWS ECS
+  # Updates the Task Definition and deploys a new revision to ECS.
+  # ─────────────────────────────────────────────────────────────────
+  deploy-aws:
+    name: "Deploy to AWS ECS"
+    runs-on: ubuntu-latest
+    needs: docker-build-push
+    timeout-minutes: 20
+    # Enable this deployment path by setting Variable DEPLOY_TARGET=aws.
+    if: vars.DEPLOY_TARGET == 'aws'
+
+    environment:
+      name: production
+      url: ${{ vars.APP_URL }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Download current ECS Task Definition
+        run: |
+          aws ecs describe-task-definition \
+            --task-definition ${{ vars.ECS_TASK_DEFINITION }} \
+            --query taskDefinition \
+            > task-definition.json
+
+      - name: Update ECS Task Definition with new image
+        id: task-def
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition: task-definition.json
+          container-name: ${{ vars.ECS_CONTAINER_NAME }}
+          image: >-
+            ${{ steps.login-ecr.outputs.registry }}/${{ vars.ECR_REPOSITORY }}:sha-${{ github.sha }}
+
+      - name: Deploy to Amazon ECS Service
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: ${{ steps.task-def.outputs.task-definition }}
+          service: ${{ vars.ECS_SERVICE }}
+          cluster: ${{ vars.ECS_CLUSTER }}
+          wait-for-service-stability: true
+
+  # ─────────────────────────────────────────────────────────────────
+  # JOB: Deploy to GitHub Pages
+  # Publishes the static build to GitHub Pages (gh-pages branch).
+  # ─────────────────────────────────────────────────────────────────
+  deploy-pages:
+    name: "Deploy to GitHub Pages"
+    runs-on: ubuntu-latest
+    needs: guard
+    if: >
+      needs.guard.outputs.should_deploy == 'true' &&
+      vars.DEPLOY_TARGET == 'github-pages'
+    timeout-minutes: 15
+
+    permissions:
+      contents: write # Required to write to the gh-pages branch.
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "npm"
+          cache-dependency-path: ${{ env.CACHE_DEPENDENCY_PATH }}
+
+      - name: Install dependencies
+        run: npm ci --prefer-offline
+
+      - name: Build static site
+        run: npm run build
+        env:
+          NODE_ENV: production
+          # Base URL for GitHub Pages (/<repo-name>/).
+          PUBLIC_URL: /${{ github.event.repository.name }}
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/
+
+      - name: Deploy to GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@v4
+
+  # ─────────────────────────────────────────────────────────────────
+  # JOB: Healthcheck / Smoke Test
+  # Verifies that the deployed service is reachable after deployment.
+  # ─────────────────────────────────────────────────────────────────
+  healthcheck:
+    name: "Healthcheck & Smoke Test"
+    runs-on: ubuntu-latest
+    # Runs after any deployment job, as long as at least one succeeded.
+    needs: [deploy-aws, deploy-pages]
+    if: >
+      always() &&
+      (needs.deploy-aws.result == 'success' ||
+       needs.deploy-pages.result == 'success')
+    timeout-minutes: 5
+
+    steps:
+      - name: Wait for service to become ready
+        run: sleep 15
+
+      - name: Smoke test — HTTP healthcheck
+        run: |
+          APP_URL="${{ vars.APP_URL }}"
+          HEALTH_PATH="${{ vars.HEALTH_CHECK_PATH || '/health' }}"
+          FULL_URL="${APP_URL}${HEALTH_PATH}"
+
+          echo "Checking: $FULL_URL"
+
+          for i in 1 2 3 4 5; do
+            STATUS=$(curl --silent --output /dev/null \
+                          --write-out "%{http_code}" \
+                          --max-time 10 \
+                          "$FULL_URL")
+            echo "Attempt $i: HTTP $STATUS"
+            if [[ "$STATUS" -ge 200 && "$STATUS" -lt 400 ]]; then
+              echo "Service is healthy."
+              exit 0
+            fi
+            sleep 10
+          done
+
+          echo "Healthcheck failed after 5 attempts."
+          exit 1
+
+      - name: Notify on deployment failure
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: `❌ **Healthcheck failed** after deployment to production.\n\nCommit: \`${context.sha}\`\nWorkflow: [${context.workflow}](${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId})`
+            }).catch(() => {
+              // Not triggered from a PR — issue_number is absent, skip the comment.
+              console.log('Not a PR context, skipping comment.');
+            });
